@@ -16,6 +16,10 @@ These reports are for SUMO user `rtanglao`, starting on June 1, 2026. Click a co
 - [All articles changed](https://thunderbird.github.io/knowledgebase-issues/reports/rtanglao_changed_since_2026-06-01.html)
 - [Articles with an approved revision](https://thunderbird.github.io/knowledgebase-issues/reports/rtanglao_approved_since_2026-06-01.html)
 
+Monthly report for all editors, Thunderbird articles only (metrics issue thunderbird/thunderbird-metrics-and-reports#99):
+
+- [Thunderbird KB articles created or changed in November 2026](https://thunderbird.github.io/knowledgebase-issues/reports/thunderbird_changed_2026-11.html). This report has one table for Thunderbird Desktop and one for Thunderbird for Android. It counts only approved revisions, in Vancouver time.
+
 The Markdown versions of these reports are in the [reports folder](https://github.com/thunderbird/knowledgebase-issues/tree/main/reports). Issue #257 describes how the scripts measure a change.
 
 ## Browse the KB revisions database with Datasette

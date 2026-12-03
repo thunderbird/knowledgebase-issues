@@ -9,6 +9,7 @@ See https://github.com/thunderbird/knowledgebase-issues/issues/252
 Examples:
     uv run kb_revisions.py scrape --user rtanglao --locale en-US
     uv run kb_revisions.py history --since 2026-06-01
+    uv run kb_revisions.py month --month 2026-11 --headed   # all editors
     uv run kb_revisions.py report --approved-since 2026-06-01
     uv run kb_revisions.py export     # write kb_revisions.sql for Git
     uv run kb_revisions.py import     # make kb_revisions.sqlite from it
@@ -25,14 +26,16 @@ import re
 import sqlite3
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urljoin, urlparse
+from zoneinfo import ZoneInfo
 
 from playwright.sync_api import Page, TimeoutError as PlaywrightTimeout, sync_playwright
 
 BASE_URL = "https://support.mozilla.org"
 PAGE_TIMEOUT_MS = 60_000
+VANCOUVER = ZoneInfo("America/Vancouver")
 
 COLUMNS = """
     revision_id              INTEGER PRIMARY KEY,
@@ -74,7 +77,18 @@ CREATE TABLE IF NOT EXISTS article_revisions ({COLUMNS},
 );
 CREATE INDEX IF NOT EXISTS idx_article_revisions_article
     ON article_revisions (article_slug, created);
+CREATE TABLE IF NOT EXISTS article_products (
+    article_slug             TEXT PRIMARY KEY,
+    locale                   TEXT,
+    article_title            TEXT,
+    article_url              TEXT,
+    products                 TEXT,
+    checked_at               TEXT
+);
 """
+
+# Product titles on SUMO, as the article page shows them.
+THUNDERBIRD_PRODUCTS = ("Thunderbird", "Thunderbird for Android")
 
 # JavaScript that reads one page of the revisions list.
 LIST_JS = """
@@ -107,6 +121,22 @@ HISTORY_JS = """
     significance: (tr.querySelector('td.significance') || {}).textContent?.trim() || '',
   };
 }).filter(r => r.revision_url)
+"""
+
+# JavaScript that reads the product titles on one article page. The page
+# joins the titles with ", " in the tooltip of the product line. Some pages
+# have no product line. For an article with one product, the page title is
+# "<article> | <product> Help", so the script reads the product from it.
+PRODUCTS_JS = """
+() => {
+  const tip = document.querySelector('#document_metadata .product .tooltip');
+  const h1 = document.querySelector('article h1, h1');
+  const fromTitle = (document.title.match(/ \\| (.+) Help$/) || [])[1] || null;
+  return {
+    products: tip ? tip.textContent.trim() : fromTitle,
+    article_title: h1 ? h1.textContent.trim() : null,
+  };
+}
 """
 
 # JavaScript that reads one revision page. It keeps every item in the
@@ -305,6 +335,84 @@ def scrape(args: argparse.Namespace) -> None:
     print(f"Saved {added} revisions to {args.db}.", file=sys.stderr)
 
 
+COLUMN_NAMES = [c.split()[0] for c in COLUMNS.strip().split(",\n")]
+
+
+def save_article_history(page: Page, db: sqlite3.Connection, args: argparse.Namespace,
+                         slug: str, title: str | None, article_url: str | None,
+                         locale: str, timeout_ms: int) -> int:
+    """Save every revision of one article into article_revisions.
+
+    A saved revision that was not reviewed yet is downloaded again, because
+    a reviewer can approve or reject it later. Only the revisions after the
+    newest approved revision are downloaded again. Returns the number of
+    downloaded revisions.
+    """
+    url = f"{BASE_URL}/{locale}/kb/{slug}/history"
+    try:
+        wait_for(page, url, "#revision-list", timeout_ms)
+    except PlaywrightTimeout:
+        print(f"  Timeout, skipped: {url}", file=sys.stderr)
+        return 0
+    rows = page.evaluate(HISTORY_JS)
+    status = dict(db.execute(
+        "SELECT revision_id, status FROM article_revisions WHERE article_slug = ?", (slug,)))
+    mine = dict(db.execute(
+        "SELECT revision_id, status FROM revisions WHERE article_slug = ?", (slug,)))
+
+    added = 0
+    recheck = ("unreviewed",)  # Rows are newest first.
+    for i, hist in enumerate(rows):
+        rev_id = revision_id_from_url(hist["revision_url"])
+        older = rows[i + 1]["revision_url"] if i + 1 < len(rows) else None
+        previous = revision_id_from_url(older) if older else None
+        if status.get(rev_id) == "approved" or mine.get(rev_id) == "approved":
+            recheck = ()
+        if not args.refresh and status.get(rev_id) not in (None, *recheck):
+            db.execute("UPDATE article_revisions SET significance = ? "
+                       "WHERE revision_id = ?", (hist["significance"], rev_id))
+            continue
+        if not args.refresh and mine.get(rev_id) not in (None, *recheck):
+            # Copy the saved row. No download is necessary.
+            cols = ", ".join(COLUMN_NAMES)
+            db.execute(
+                f"INSERT OR REPLACE INTO article_revisions ({cols}, significance) "
+                f"SELECT {cols}, ? FROM revisions WHERE revision_id = ?",
+                (hist["significance"], rev_id))
+            db.execute("UPDATE article_revisions SET previous_revision_id = ? "
+                       "WHERE revision_id = ?", (previous, rev_id))
+            db.commit()
+            continue
+        time.sleep(args.delay)
+        rev_url = urljoin(BASE_URL, hist["revision_url"])
+        try:
+            wait_for(page, rev_url, ".revision-info")
+        except PlaywrightTimeout:
+            print(f"  Timeout, skipped: {rev_url}", file=sys.stderr)
+            continue
+        item = {"revision_url": rev_url, "article_title": title,
+                "article_url": article_url, "locale": locale}
+        row = parse_revision(page.evaluate(REVISION_JS), item)
+        row["previous_revision_id"] = previous
+        row["significance"] = hist["significance"]
+        save(db, row, "article_revisions")
+        if row["status"] == "approved":
+            recheck = ()
+        if rev_id in mine and mine[rev_id] != row["status"]:
+            db.execute("UPDATE revisions SET status = ?, is_approved = ?, reviewed = ?, "
+                       "reviewed_date = ?, reviewed_by = ?, is_current = ? "
+                       "WHERE revision_id = ?",
+                       (row["status"], row.get("is_approved"), row.get("reviewed"),
+                        row.get("reviewed_date"), row.get("reviewed_by"),
+                        row.get("is_current"), rev_id))
+            db.commit()
+        added += 1
+        print(f"  Saved {rev_id} by {row.get('creator_name')} ({row['status']})",
+              file=sys.stderr)
+    db.commit()
+    return added
+
+
 def history(args: argparse.Namespace) -> None:
     """Save every revision of each article that the user touched since a date."""
     db = sqlite3.connect(args.db)
@@ -323,10 +431,6 @@ def history(args: argparse.Namespace) -> None:
     if not articles:
         print(f"Run 'scrape --user {args.user}' first.", file=sys.stderr)
 
-    have = {r[0] for r in db.execute("SELECT revision_id FROM article_revisions")}
-    mine = {r[0] for r in db.execute("SELECT revision_id FROM revisions")}
-    column_names = [c.split()[0] for c in COLUMNS.strip().split(",\n")]
-
     added = 0
     with sync_playwright() as p:
         context = p.chromium.launch_persistent_context(
@@ -334,55 +438,10 @@ def history(args: argparse.Namespace) -> None:
         page = context.pages[0] if context.pages else context.new_page()
         print("If the browser shows a challenge, complete it in the window.", file=sys.stderr)
         for number, (slug, title, article_url, locale) in enumerate(articles, 1):
-            locale = locale or "en-US"
-            url = f"{BASE_URL}/{locale}/kb/{slug}/history"
             print(f"Article {number}/{len(articles)}: {title}", file=sys.stderr)
-            try:
-                wait_for(page, url, "#revision-list",
-                         args.challenge_timeout * 1000 if number == 1 else PAGE_TIMEOUT_MS)
-            except PlaywrightTimeout:
-                print(f"  Timeout, skipped: {url}", file=sys.stderr)
-                continue
-            rows = page.evaluate(HISTORY_JS)
-
-            for i, hist in enumerate(rows):
-                rev_id = revision_id_from_url(hist["revision_url"])
-                older = rows[i + 1]["revision_url"] if i + 1 < len(rows) else None
-                previous = revision_id_from_url(older) if older else None
-                if rev_id in have and not args.refresh:
-                    db.execute("UPDATE article_revisions SET significance = ? "
-                               "WHERE revision_id = ?", (hist["significance"], rev_id))
-                    continue
-                if rev_id in mine and not args.refresh:
-                    # Copy the saved row. No download is necessary.
-                    cols = ", ".join(column_names)
-                    db.execute(
-                        f"INSERT OR REPLACE INTO article_revisions ({cols}, significance) "
-                        f"SELECT {cols}, ? FROM revisions WHERE revision_id = ?",
-                        (hist["significance"], rev_id))
-                    db.execute("UPDATE article_revisions SET previous_revision_id = ? "
-                               "WHERE revision_id = ?", (previous, rev_id))
-                    db.commit()
-                    have.add(rev_id)
-                    continue
-                time.sleep(args.delay)
-                rev_url = urljoin(BASE_URL, hist["revision_url"])
-                try:
-                    wait_for(page, rev_url, ".revision-info")
-                except PlaywrightTimeout:
-                    print(f"  Timeout, skipped: {rev_url}", file=sys.stderr)
-                    continue
-                item = {"revision_url": rev_url, "article_title": title,
-                        "article_url": article_url, "locale": locale}
-                row = parse_revision(page.evaluate(REVISION_JS), item)
-                row["previous_revision_id"] = previous
-                row["significance"] = hist["significance"]
-                save(db, row, "article_revisions")
-                have.add(rev_id)
-                added += 1
-                print(f"  Saved {rev_id} by {row.get('creator_name')} ({row['status']})",
-                      file=sys.stderr)
-            db.commit()
+            added += save_article_history(
+                page, db, args, slug, title, article_url, locale or "en-US",
+                args.challenge_timeout * 1000 if number == 1 else PAGE_TIMEOUT_MS)
             time.sleep(args.delay)
         context.close()
 
@@ -391,7 +450,97 @@ def history(args: argparse.Namespace) -> None:
           file=sys.stderr)
 
 
-TABLES = ("revisions", "article_revisions")
+def month_window(month: str) -> tuple[datetime, datetime]:
+    """Return the start and end of a month in Vancouver time, as aware datetimes."""
+    year, mon = (int(x) for x in month.split("-"))
+    start = datetime(year, mon, 1, tzinfo=VANCOUVER)
+    end = datetime(year + mon // 12, mon % 12 + 1, 1, tzinfo=VANCOUVER)
+    return start, end
+
+
+def month(args: argparse.Namespace) -> None:
+    """Save the history of every Thunderbird article that changed in a month.
+
+    1. Read the revisions list of all editors for the month.
+    2. Read the product of each article on its article page.
+    3. Save every revision of the Thunderbird articles.
+    """
+    db = sqlite3.connect(args.db)
+    db.executescript(SCHEMA)
+    start, end = month_window(args.month)
+    # The list filters on server dates at 00:00. Read one more day at each
+    # end, and the report keeps only the revisions inside the month.
+    query = urlencode({
+        "locale": args.locale,
+        "start": (start - timedelta(days=1)).date().isoformat(),
+        "end": (end + timedelta(days=1)).date().isoformat(),
+    })
+    list_url: str | None = f"{BASE_URL}/{args.locale}/kb/revisions?{query}"
+
+    articles: dict[str, dict] = {}
+    with sync_playwright() as p:
+        context = p.chromium.launch_persistent_context(
+            args.profile_dir, headless=not args.headed)
+        page = context.pages[0] if context.pages else context.new_page()
+        print("If the browser shows a challenge, complete it in the window.", file=sys.stderr)
+        page_number = 0
+        while list_url:
+            page_number += 1
+            print(f"List page {page_number}: {list_url}", file=sys.stderr)
+            wait_for(page, list_url, "#revisions-fragment",
+                     args.challenge_timeout * 1000 if page_number == 1 else PAGE_TIMEOUT_MS)
+            listing = page.evaluate(LIST_JS)
+            for item in listing["items"]:
+                match = re.search(r"/kb/([^/]+)/revision/", item["revision_url"])
+                if match and (item.get("locale") or args.locale) == args.locale:
+                    articles.setdefault(match.group(1), item)
+            list_url = listing["next"]
+            time.sleep(args.delay)
+        print(f"{len(articles)} {args.locale} articles have revisions in the list.",
+              file=sys.stderr)
+
+        known = dict(db.execute("SELECT article_slug, products FROM article_products"))
+        thunderbird = []
+        for number, (slug, item) in enumerate(sorted(articles.items()), 1):
+            title = item.get("article_title") or slug
+            if title.startswith("Template:"):
+                continue
+            if slug not in known or args.refresh:
+                url = f"{BASE_URL}/{args.locale}/kb/{slug}"
+                try:
+                    wait_for(page, url, "body")
+                    page.wait_for_selector("#document_metadata, #revision-list, .wiki-doc",
+                                           state="attached", timeout=PAGE_TIMEOUT_MS)
+                    data = page.evaluate(PRODUCTS_JS)
+                except PlaywrightTimeout:
+                    print(f"  Timeout, skipped: {url}", file=sys.stderr)
+                    continue
+                known[slug] = data["products"] or ""
+                db.execute(
+                    "INSERT OR REPLACE INTO article_products VALUES (?, ?, ?, ?, ?, ?)",
+                    (slug, args.locale, title, item.get("article_url"), known[slug],
+                     datetime.now(timezone.utc).isoformat(timespec="seconds")))
+                db.commit()
+                print(f"Article {number}/{len(articles)}: {title}: {known[slug] or '-'}",
+                      file=sys.stderr)
+                time.sleep(args.delay)
+            products = {t.strip() for t in known[slug].split(",")}
+            if products & set(THUNDERBIRD_PRODUCTS):
+                thunderbird.append((slug, title, item.get("article_url")))
+
+        print(f"{len(thunderbird)} Thunderbird articles. Reading their history.",
+              file=sys.stderr)
+        added = 0
+        for number, (slug, title, article_url) in enumerate(thunderbird, 1):
+            print(f"Thunderbird article {number}/{len(thunderbird)}: {title}", file=sys.stderr)
+            added += save_article_history(page, db, args, slug, title, article_url,
+                                          args.locale, PAGE_TIMEOUT_MS)
+            time.sleep(args.delay)
+        context.close()
+    print(f"Downloaded {added} revisions.", file=sys.stderr)
+
+
+TABLES = ("revisions", "article_revisions", "article_products")
 
 
 def export(args: argparse.Namespace) -> None:
@@ -411,7 +560,7 @@ def export(args: argparse.Namespace) -> None:
             cols = [r[1] for r in db.execute(f"PRAGMA table_info({table})")]
             values = " || ',' || ".join(f"quote({c})" for c in cols)
             query = (f"SELECT 'INSERT INTO {table} ({', '.join(cols)}) VALUES (' "
-                     f"|| {values} || ');' FROM {table} ORDER BY revision_id")
+                     f"|| {values} || ');' FROM {table} ORDER BY {cols[0]}")
             count = 0
             for (line,) in db.execute(query):
                 f.write(line + "\n")
@@ -498,6 +647,23 @@ def main() -> None:
                    help="seconds to wait on the first page for the challenge "
                         "(default: %(default)s)")
     h.set_defaults(func=history)
+
+    m = sub.add_parser("month", help="save the Thunderbird articles that any editor "
+                                     "changed in a month")
+    m.add_argument("--month", required=True, metavar="YYYY-MM",
+                   help="month in Vancouver time, for example 2026-11")
+    m.add_argument("--locale", default="en-US", help="KB locale (default: %(default)s)")
+    m.add_argument("--delay", type=float, default=2.0,
+                   help="seconds to wait between page loads (default: %(default)s)")
+    m.add_argument("--refresh", action="store_true",
+                   help="read products and revisions again, also if they are already saved")
+    m.add_argument("--headed", action="store_true", help="show the browser window")
+    m.add_argument("--profile-dir", default=".kb_revisions_browser",
+                   help="browser profile folder that keeps cookies (default: %(default)s)")
+    m.add_argument("--challenge-timeout", type=int, default=300,
+                   help="seconds to wait on the first page for the challenge "
+                        "(default: %(default)s)")
+    m.set_defaults(func=month)
 
     r = sub.add_parser("report", help="list articles with approved revisions")
     r.add_argument("--user", default="rtanglao", help="SUMO user name (default: %(default)s)")
