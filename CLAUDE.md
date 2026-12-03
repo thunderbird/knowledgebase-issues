@@ -65,3 +65,14 @@ The filtered reports use `--exclude-created` (`none`, `all`, `since`, or `since-
 ## Datasette
 
 The README tells you how to browse the database with Datasette Lite (`https://lite.datasette.io/?sql=<raw URL of kb_revisions.sql>`) and with `uv run --with datasette datasette kb_revisions.sqlite`. GitHub serves the raw file with `access-control-allow-origin: *`, so Datasette Lite can load it.
+
+## kb_monthly_report.py
+
+`kb_monthly_report.py` lists the Thunderbird KB articles that any editor created or changed in one month, with the percent of words changed (metrics issue thunderbird/thunderbird-metrics-and-reports#99). It runs once a month.
+
+```
+uv run kb_revisions.py month --month 2026-11 --headed
+uv run kb_monthly_report.py --month 2026-11 --threshold 20
+```
+
+The `month` command reads the revisions list of all editors, reads the products of each article from the article page into the `article_products` table, and saves the history of the Thunderbird articles. The report uses Vancouver time (UTC-7 all year from March 2026, while SUMO shows Los Angeles time) and approved revisions only. It compares the last approved revision of the month with the last approved revision before the month. It has one table for Thunderbird Desktop (product "Thunderbird") and one for Thunderbird for Android. It writes `reports/thunderbird_changed_<month>.md` and `.html`.

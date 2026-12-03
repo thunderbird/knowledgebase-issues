@@ -43,7 +43,8 @@ GROUP BY article_slug
 
 SORT_SCRIPT = r"""<script>
 // Click a column heading to sort the table. Google Docs does not keep this.
-document.querySelectorAll('th').forEach((th, col) => {
+document.querySelectorAll('th').forEach(th => {
+  const col = th.cellIndex;
   th.style.cursor = 'pointer';
   th.addEventListener('click', () => {
     const body = th.closest('table').tBodies[0];
