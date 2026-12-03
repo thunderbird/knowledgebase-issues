@@ -1,0 +1,34 @@
+name: Monthly KB report reminder
+
+# 15:05 UTC on the 1st is 08:05 in Vancouver, which is UTC-7 all year
+# from March 2026. GitHub can start a scheduled job some minutes late.
+on:
+  schedule:
+    - cron: "5 15 1 * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  reminder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open an issue with the commands for last month
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          month=$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m)
+          cat > body.md <<BODY
+          The Mac starts \`monthly_report.sh\` at 08:05 Vancouver time. If it did not make \`reports/thunderbird_changed_${month}.md\`, run these commands in the knowledgebase-issues folder. Solve the Fastly puzzle in the browser window.
+
+          \`\`\`
+          uv run kb_revisions.py month --month ${month} --headed
+          uv run kb_monthly_report.py --month ${month}
+          uv run kb_revisions.py export
+          \`\`\`
+
+          Then check the report, add its link to the README, commit \`kb_revisions.sql\` and \`reports/\`, and add a comment with the link to thunderbird/thunderbird-metrics-and-reports#99. Close this issue when the report is merged.
+          BODY
+          gh issue create --title "Make the Thunderbird KB report for ${month}" --body-file body.md

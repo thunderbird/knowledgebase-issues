@@ -76,3 +76,5 @@ uv run kb_monthly_report.py --month 2026-11 --threshold 20
 ```
 
 The `month` command reads the revisions list of all editors, reads the products of each article from the article page into the `article_products` table, and saves the history of the Thunderbird articles. The report uses Vancouver time (UTC-7 all year from March 2026, while SUMO shows Los Angeles time) and approved revisions only. It compares the last approved revision of the month with the last approved revision before the month. It has one table for Thunderbird Desktop (product "Thunderbird") and one for Thunderbird for Android. It writes `reports/thunderbird_changed_<month>.md` and `.html`.
+
+The monthly run is automatic in part. `monthly_report.sh` makes the report for the previous month and does not commit. A launchd job starts it at 08:05 on the 1st (install it with the commands in the README). The workflow `.github/workflows/monthly-kb-report-reminder.yml` opens a reminder issue with the commands at the same time (15:05 UTC). The Fastly puzzle stops the scrape on GitHub runners, so the scrape runs only on the Mac.
