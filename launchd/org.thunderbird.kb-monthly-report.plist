@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>org.thunderbird.kb-monthly-report</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__REPO__/monthly_report.sh</string>
+  </array>
+  <!-- 08:05 on the 1st of each month, in the time zone of the Mac. If the
+       Mac is asleep, launchd starts the job when the Mac wakes up. -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Day</key>
+    <integer>1</integer>
+    <key>Hour</key>
+    <integer>8</integer>
+    <key>Minute</key>
+    <integer>5</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/kb-monthly-report.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/kb-monthly-report.log</string>
+</dict>
+</plist>

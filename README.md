@@ -20,6 +20,14 @@ Monthly report for all editors, Thunderbird articles only (metrics issue thunder
 
 - [Thunderbird KB articles created or changed in November 2026](https://thunderbird.github.io/knowledgebase-issues/reports/thunderbird_changed_2026-11.html). This report has one table for Thunderbird Desktop and one for Thunderbird for Android. It counts only approved revisions, in Vancouver time.
 
+A new monthly report starts at 08:05 Vancouver time on the 1st of each month. The Mac runs `monthly_report.sh`, and a GitHub Action opens a reminder issue with the commands, because the scrape needs a person to solve the Fastly puzzle. To install the job on the Mac, run these commands in this folder:
+
+```
+sed -e "s|__REPO__|$PWD|" -e "s|__HOME__|$HOME|" launchd/org.thunderbird.kb-monthly-report.plist \
+  > ~/Library/LaunchAgents/org.thunderbird.kb-monthly-report.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/org.thunderbird.kb-monthly-report.plist
+```
+
 The Markdown versions of these reports are in the [reports folder](https://github.com/thunderbird/knowledgebase-issues/tree/main/reports). Issue #257 describes how the scripts measure a change.
 
 ## Browse the KB revisions database with Datasette
