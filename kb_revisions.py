@@ -10,6 +10,7 @@ Examples:
     uv run kb_revisions.py scrape --user rtanglao --locale en-US
     uv run kb_revisions.py history --since 2026-06-01
     uv run kb_revisions.py month --month 2026-11 --headed   # all editors
+    uv run kb_revisions.py month --since 2025-01-01 --headed   # all editors, many months
     uv run kb_revisions.py report --approved-since 2026-06-01
     uv run kb_revisions.py export     # write kb_revisions.sql for Git
     uv run kb_revisions.py import     # make kb_revisions.sqlite from it
@@ -461,15 +462,21 @@ def month_window(month: str) -> tuple[datetime, datetime]:
 def month(args: argparse.Namespace) -> None:
     """Save the history of every Thunderbird article that changed in a month.
 
-    1. Read the revisions list of all editors for the month.
+    With --since, the range runs from that date to today instead of one month.
+
+    1. Read the revisions list of all editors for the range.
     2. Read the product of each article on its article page.
     3. Save every revision of the Thunderbird articles.
     """
     db = sqlite3.connect(args.db)
     db.executescript(SCHEMA)
-    start, end = month_window(args.month)
+    if args.since:
+        start = datetime.strptime(args.since, "%Y-%m-%d").replace(tzinfo=VANCOUVER)
+        end = datetime.now(VANCOUVER)
+    else:
+        start, end = month_window(args.month)
     # The list filters on server dates at 00:00. Read one more day at each
-    # end, and the report keeps only the revisions inside the month.
+    # end, and the report keeps only the revisions inside the range.
     query = urlencode({
         "locale": args.locale,
         "start": (start - timedelta(days=1)).date().isoformat(),
@@ -650,8 +657,12 @@ def main() -> None:
 
     m = sub.add_parser("month", help="save the Thunderbird articles that any editor "
                                      "changed in a month")
-    m.add_argument("--month", required=True, metavar="YYYY-MM",
-                   help="month in Vancouver time, for example 2026-11")
+    when = m.add_mutually_exclusive_group(required=True)
+    when.add_argument("--month", metavar="YYYY-MM",
+                      help="month in Vancouver time, for example 2026-11")
+    when.add_argument("--since", metavar="YYYY-MM-DD",
+                      help="read all revisions from this date (Vancouver time) to today, "
+                           "for example 2025-01-01")
     m.add_argument("--locale", default="en-US", help="KB locale (default: %(default)s)")
     m.add_argument("--delay", type=float, default=2.0,
                    help="seconds to wait between page loads (default: %(default)s)")

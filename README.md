@@ -28,6 +28,12 @@ sed -e "s|__REPO__|$PWD|" -e "s|__HOME__|$HOME|" launchd/org.thunderbird.kb-mont
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/org.thunderbird.kb-monthly-report.plist
 ```
 
+To save the Thunderbird KB history of several months in one run, use `--since` with a start date. The command reads the revisions of all editors from that date to today, and you solve the Fastly puzzle once:
+
+```
+uv run kb_revisions.py month --since 2025-01-01 --headed
+```
+
 The Markdown versions of these reports are in the [reports folder](https://github.com/thunderbird/knowledgebase-issues/tree/main/reports). Issue #257 describes how the scripts measure a change.
 
 ## Browse the KB revisions database with Datasette
