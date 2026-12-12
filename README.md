@@ -20,6 +20,13 @@ Monthly report for all editors, Thunderbird articles only (metrics issue thunder
 
 - [Thunderbird KB articles created or changed in November 2026](https://thunderbird.github.io/knowledgebase-issues/reports/thunderbird_changed_2026-11.html). This report has one table for Thunderbird Desktop and one for Thunderbird for Android. It counts only approved revisions, in Vancouver time.
 
+Monthly reports for each month from January 2025 to October 2026 are in the [reports folder](https://github.com/thunderbird/knowledgebase-issues/tree/main/reports). The file names look like `thunderbird_changed_2025-06.html`. On the site, replace `2026-11` in the link above with the month.
+
+All approved edits of the Thunderbird Desktop and Android articles since January 1, 2025 (all editors, en-US, 506 edits):
+
+- [Markdown table](https://github.com/thunderbird/knowledgebase-issues/blob/main/reports/thunderbird_approved_edits_since_2025-01-01.md)
+- [CSV file](https://github.com/thunderbird/knowledgebase-issues/blob/main/reports/thunderbird_approved_edits_since_2025-01-01.csv)
+
 A new monthly report starts at 08:05 Vancouver time on the 1st of each month. The Mac runs `monthly_report.sh`, and a GitHub Action opens a reminder issue with the commands, because the scrape needs a person to solve the Fastly puzzle. To install the job on the Mac, run these commands in this folder:
 
 ```

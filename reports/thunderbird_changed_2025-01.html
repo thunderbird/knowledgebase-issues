@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thunderbird KB articles created or changed in 2025-01</title>
+<style>
+  body { font-family: Arial, sans-serif; }
+  table { border-collapse: collapse; }
+  th, td { border: 1px solid #999; padding: 4px 8px; text-align: left; }
+  th { background: #eee; }
+</style>
+</head>
+<body>
+<h1>Thunderbird KB articles created or changed in 2025-01</h1>
+<p>All editors. Approved revisions only. Times are Vancouver time.
+Significant means 20% or more of the words changed.
+A new article has no approved revision before the month.
+Click a column heading to sort the table.</p>
+<h2>Thunderbird Desktop</h2>
+<table>
+  <thead><tr><th>Date</th><th>Article</th><th>New</th><th>Percent changed</th><th>Words added</th><th>Words removed</th><th>Revisions</th><th>Editors</th><th>Significant</th></tr></thead>
+  <tbody>
+    <tr><td>2025-01-06</td><td><a href="https://support.mozilla.org/en-US/kb/getting-started-thunderbird-main-window-supernova">Getting Started with the Thunderbird main window (Supernova and newer)</a></td><td>no</td><td style="text-align:right">16</td><td style="text-align:right">341</td><td style="text-align:right">25</td><td style="text-align:right">2</td><td>Roland Tanglao</td><td>no</td></tr>
+    <tr><td>2025-01-14</td><td><a href="https://support.mozilla.org/en-US/kb/installing-thunderbird-linux">Install Thunderbird on Linux</a></td><td>no</td><td style="text-align:right">5</td><td style="text-align:right">129</td><td style="text-align:right">0</td><td style="text-align:right">1</td><td>Corey Bryant</td><td>no</td></tr>
+    <tr><td>2025-01-14</td><td><a href="https://support.mozilla.org/en-US/kb/thunderbird-android-import">Import settings and data into Thunderbird for Android</a></td><td>no</td><td style="text-align:right">3</td><td style="text-align:right">51</td><td style="text-align:right">23</td><td style="text-align:right">3</td><td>Mozinet, Roland Tanglao, Wayne Mery</td><td>no</td></tr>
+  </tbody>
+</table>
+<p>3 articles: 0 new, 0 older with a significant change.</p>
+<h2>Thunderbird for Android</h2>
+<table>
+  <thead><tr><th>Date</th><th>Article</th><th>New</th><th>Percent changed</th><th>Words added</th><th>Words removed</th><th>Revisions</th><th>Editors</th><th>Significant</th></tr></thead>
+  <tbody>
+    <tr><td>2025-01-27</td><td><a href="https://support.mozilla.org/en-US/kb/configure-push-email-thunderbird-android">Configure push email for Thunderbird for Android</a></td><td>no</td><td style="text-align:right">4</td><td style="text-align:right">43</td><td style="text-align:right">22</td><td style="text-align:right">2</td><td>Roland Tanglao</td><td>no</td></tr>
+    <tr><td>2025-01-14</td><td><a href="https://support.mozilla.org/en-US/kb/thunderbird-android-import">Import settings and data into Thunderbird for Android</a></td><td>no</td><td style="text-align:right">3</td><td style="text-align:right">51</td><td style="text-align:right">23</td><td style="text-align:right">3</td><td>Mozinet, Roland Tanglao, Wayne Mery</td><td>no</td></tr>
+  </tbody>
+</table>
+<p>2 articles: 0 new, 0 older with a significant change.</p>
+<script>
+// Click a column heading to sort the table. Google Docs does not keep this.
+document.querySelectorAll('th').forEach(th => {
+  const col = th.cellIndex;
+  th.style.cursor = 'pointer';
+  th.addEventListener('click', () => {
+    const body = th.closest('table').tBodies[0];
+    const asc = th.dataset.asc !== 'true';
+    th.dataset.asc = asc;
+    [...body.rows]
+      .sort((a, b) => {
+        const x = a.cells[col].innerText, y = b.cells[col].innerText;
+        const nx = parseFloat(x), ny = parseFloat(y);
+        const c = (!isNaN(nx) && !isNaN(ny) && /^[\d.]+$/.test(x + y)) ? nx - ny : x.localeCompare(y);
+        return c * (asc ? 1 : -1);
+      })
+      .forEach(r => body.appendChild(r));
+  });
+});
+</script>
+</body>
+</html>
