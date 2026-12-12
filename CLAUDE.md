@@ -97,4 +97,10 @@ uv run kb_revisions.py month --since 2025-01-01 --headed
 uv run kb_approved_edits.py --since 2025-01-01
 ```
 
+`kb_top_articles_last_edit.py` lists the top 30 en-US Thunderbird Desktop articles by views with the date of the last approved edit and of the last human edit (not by the SuMo Bot), oldest last edit first (issue #292). The views come from the JSON file of `scripts/en_us_top_articles.py` in the matomo-config-for-support repository. Make that file with `--top 30 --no-releases` and an output folder outside that repository. The script reads `article_revisions`, so an article that nobody edited since 2025 needs its history first (`kb_revisions.py month --from-products` or `--slug`).
+
+```
+uv run kb_top_articles_last_edit.py <folder>/en_us_top_articles_<date>.json --today <date>
+```
+
 The monthly run is automatic in part. `monthly_report.sh` makes the report for the previous month and does not commit. A launchd job starts it at 08:05 on the 1st (install it with the commands in the README). The workflow `.github/workflows/monthly-kb-report-reminder.yml` opens a reminder issue with the commands at the same time (15:05 UTC). The Fastly puzzle stops the scrape on GitHub runners, so the scrape runs only on the Mac.
