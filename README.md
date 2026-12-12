@@ -51,9 +51,9 @@ The Markdown versions of these reports are in the [reports folder](https://githu
 
 Open this link in a browser:
 
-https://lite.datasette.io/?sql=https://raw.githubusercontent.com/thunderbird/knowledgebase-issues/main/kb_revisions.sql
+https://lite.datasette.io/?sql=https://raw.githubusercontent.com/thunderbird/knowledgebase-issues/main/kb_revisions_slim.sql
 
-Datasette Lite runs in your browser. You do not install anything. The link loads the latest `kb_revisions.sql` from `main`. It has only the small tables (the revisions of rtanglao, the products, and the list of articles), not the revisions of all editors. To see all revisions, use the command line below. Changes that you make stay in your browser tab.
+Datasette Lite runs in your browser. You do not install anything. The link loads the latest `kb_revisions_slim.sql` from `main`. The file is about 4 MB. It has all tables and all locales, but the columns `source`, `content_html`, and `info_json` are empty. To see the text of the articles, use the command line below. Changes that you make stay in your browser tab.
 
 ### From the command line
 
