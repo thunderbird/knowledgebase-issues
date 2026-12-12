@@ -77,6 +77,8 @@ uv run kb_monthly_report.py --month 2026-11 --threshold 20
 
 The `month` command reads the revisions list of all editors, reads the products of each article from the article page into the `article_products` table, and saves the history of the Thunderbird articles. The report uses Vancouver time (UTC-7 all year from March 2026, while SUMO shows Los Angeles time) and approved revisions only. It compares the last approved revision of the month with the last approved revision before the month. It has one table for Thunderbird Desktop (product "Thunderbird") and one for Thunderbird for Android. It writes `reports/thunderbird_changed_<month>.md` and `.html`.
 
+The `month` command saves the articles of the list in `list_articles` and the dates that it read in `list_coverage` (issue #279). A later run reads only the dates that it has not read, so a retry after a failure does not read the list again. It saves the history of the Thunderbird articles that it found in the run and of the saved articles whose history is not saved yet, for example after a skipped page. `--refresh` reads the whole list and all pages again.
+
 To save the history of earlier months in one run, use `--since` instead of `--month`. It reads the revisions of all editors from the date (Vancouver time) to today (issue #276).
 
 ```

@@ -68,6 +68,8 @@ COLUMNS = """
 # revisions: the revisions of one user, from the revisions list.
 # article_revisions: every revision, by every editor, of the articles that
 # the history command reads. "significance" comes from the history page.
+# list_articles: the articles that the month command found in the revisions
+# list. list_coverage: the dates that the month command has read from the list.
 SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS revisions ({COLUMNS}
 );
@@ -86,6 +88,20 @@ CREATE TABLE IF NOT EXISTS article_products (
     article_url              TEXT,
     products                 TEXT,
     checked_at               TEXT
+);
+CREATE TABLE IF NOT EXISTS list_articles (
+    article_slug             TEXT PRIMARY KEY,
+    locale                   TEXT,
+    article_title            TEXT,
+    article_url              TEXT,
+    seen_at                  TEXT,
+    history_saved_at         TEXT
+);
+CREATE TABLE IF NOT EXISTS list_coverage (
+    locale                   TEXT PRIMARY KEY,
+    covered_from             TEXT,
+    covered_to               TEXT,
+    read_at                  TEXT
 );
 """
 
@@ -340,6 +356,10 @@ def scrape(args: argparse.Namespace) -> None:
 COLUMN_NAMES = [c.split()[0] for c in COLUMNS.strip().split(",\n")]
 
 
+# Slugs whose history page save_article_history skipped in this run.
+SKIPPED_HISTORY: set[str] = set()
+
+
 def save_article_history(page: Page, db: sqlite3.Connection, args: argparse.Namespace,
                          slug: str, title: str | None, article_url: str | None,
                          locale: str, timeout_ms: int) -> int:
@@ -356,6 +376,7 @@ def save_article_history(page: Page, db: sqlite3.Connection, args: argparse.Name
     except PlaywrightError as error:
         # A timeout or an HTTP error page. A later run tries this article again.
         print(f"  {type(error).__name__}, skipped: {url}", file=sys.stderr)
+        SKIPPED_HISTORY.add(slug)
         return 0
     rows = page.evaluate(HISTORY_JS)
     status = dict(db.execute(
@@ -461,14 +482,40 @@ def month_window(month: str) -> tuple[datetime, datetime]:
     return start, end
 
 
+def shift_date(day: str, days: int) -> str:
+    return (datetime.strptime(day, "%Y-%m-%d") + timedelta(days=days)).date().isoformat()
+
+
+def list_segments(coverage: tuple[str, str] | None, want_from: str, want_to: str,
+                  refresh: bool) -> list[tuple[str, str]]:
+    """Return the date ranges of the revisions list that the script must read.
+
+    coverage is the range that an earlier run saved. The ranges overlap the
+    saved range by one day, because the list filters on server dates.
+    """
+    if refresh or coverage is None:
+        return [(want_from, want_to)]
+    segments = []
+    if want_from < coverage[0]:
+        segments.append((want_from, shift_date(coverage[0], 1)))
+    if want_to > coverage[1]:
+        segments.append((shift_date(coverage[1], -1), want_to))
+    return segments
+
+
 def month(args: argparse.Namespace) -> None:
     """Save the history of every Thunderbird article that changed in a month.
 
     With --since, the range runs from that date to today instead of one month.
 
-    1. Read the revisions list of all editors for the range.
+    1. Read the revisions list of all editors for the range. The script saves
+       the articles of the list in list_articles and the dates that it read
+       in list_coverage, so it reads only the dates that it has not read
+       before. --refresh reads the whole range again.
     2. Read the product of each article on its article page.
-    3. Save every revision of the Thunderbird articles.
+    3. Save every revision of the Thunderbird articles. The script does this
+       for the articles that it found in this run and for the articles whose
+       history it has not saved yet, for example after a skipped page.
     """
     db = sqlite3.connect(args.db)
     db.executescript(SCHEMA)
@@ -479,12 +526,11 @@ def month(args: argparse.Namespace) -> None:
         start, end = month_window(args.month)
     # The list filters on server dates at 00:00. Read one more day at each
     # end, and the report keeps only the revisions inside the range.
-    query = urlencode({
-        "locale": args.locale,
-        "start": (start - timedelta(days=1)).date().isoformat(),
-        "end": (end + timedelta(days=1)).date().isoformat(),
-    })
-    list_url: str | None = f"{BASE_URL}/{args.locale}/kb/revisions?{query}"
+    want_from = (start - timedelta(days=1)).date().isoformat()
+    want_to = (end + timedelta(days=1)).date().isoformat()
+    row = db.execute("SELECT covered_from, covered_to FROM list_coverage WHERE locale = ?",
+                     (args.locale,)).fetchone()
+    segments = list_segments(row, want_from, want_to, args.refresh)
 
     articles: dict[str, dict] = {}
     with sync_playwright() as p:
@@ -493,19 +539,51 @@ def month(args: argparse.Namespace) -> None:
         page = context.pages[0] if context.pages else context.new_page()
         print("If the browser shows a challenge, complete it in the window.", file=sys.stderr)
         page_number = 0
-        while list_url:
-            page_number += 1
-            print(f"List page {page_number}: {list_url}", file=sys.stderr)
-            wait_for(page, list_url, "#revisions-fragment",
-                     args.challenge_timeout * 1000 if page_number == 1 else PAGE_TIMEOUT_MS)
-            listing = page.evaluate(LIST_JS)
-            for item in listing["items"]:
-                match = re.search(r"/kb/([^/]+)/revision/", item["revision_url"])
-                if match and (item.get("locale") or args.locale) == args.locale:
-                    articles.setdefault(match.group(1), item)
-            list_url = listing["next"]
-            time.sleep(args.delay)
-        print(f"{len(articles)} {args.locale} articles have revisions in the list.",
+        if not segments:
+            print("The saved list already covers this range. Not reading the list.",
+                  file=sys.stderr)
+        for seg_from, seg_to in segments:
+            query = urlencode({"locale": args.locale, "start": seg_from, "end": seg_to})
+            list_url: str | None = f"{BASE_URL}/{args.locale}/kb/revisions?{query}"
+            while list_url:
+                page_number += 1
+                print(f"List page {page_number}: {list_url}", file=sys.stderr)
+                wait_for(page, list_url, "#revisions-fragment",
+                         args.challenge_timeout * 1000 if page_number == 1 else PAGE_TIMEOUT_MS)
+                listing = page.evaluate(LIST_JS)
+                for item in listing["items"]:
+                    match = re.search(r"/kb/([^/]+)/revision/", item["revision_url"])
+                    if match and (item.get("locale") or args.locale) == args.locale:
+                        articles.setdefault(match.group(1), item)
+                list_url = listing["next"]
+                time.sleep(args.delay)
+        if segments:
+            # Save the list only after the whole range was read.
+            now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            for slug, item in articles.items():
+                db.execute(
+                    "INSERT INTO list_articles (article_slug, locale, article_title, "
+                    "article_url, seen_at) VALUES (?, ?, ?, ?, ?) "
+                    "ON CONFLICT(article_slug) DO UPDATE SET article_title = excluded.article_title, "
+                    "article_url = excluded.article_url, seen_at = excluded.seen_at",
+                    (slug, args.locale, item.get("article_title"), item.get("article_url"), now))
+            seen_from = want_from
+            seen_to = min(end.date(), datetime.now(VANCOUVER).date()).isoformat()
+            if row:
+                seen_from, seen_to = min(seen_from, row[0]), max(seen_to, row[1])
+            db.execute("INSERT OR REPLACE INTO list_coverage VALUES (?, ?, ?, ?)",
+                       (args.locale, seen_from, seen_to, now))
+            db.commit()
+        # Also handle the saved articles that need a product check or a history.
+        read_count = len(articles)
+        pending = db.execute(
+            "SELECT article_slug, article_title, article_url FROM list_articles "
+            "WHERE locale = ? AND (history_saved_at IS NULL OR article_slug NOT IN "
+            "(SELECT article_slug FROM article_products))", (args.locale,)).fetchall()
+        for slug, title, url in pending:
+            articles.setdefault(slug, {"article_title": title, "article_url": url})
+        print(f"{len(articles)} {args.locale} articles to check: {read_count} from the "
+              f"list in this run, and the saved articles that are not finished.",
               file=sys.stderr)
 
         known = dict(db.execute("SELECT article_slug, products FROM article_products"))
@@ -543,14 +621,21 @@ def month(args: argparse.Namespace) -> None:
         added = 0
         for number, (slug, title, article_url) in enumerate(thunderbird, 1):
             print(f"Thunderbird article {number}/{len(thunderbird)}: {title}", file=sys.stderr)
+            SKIPPED_HISTORY.discard(slug)
             added += save_article_history(page, db, args, slug, title, article_url,
                                           args.locale, PAGE_TIMEOUT_MS)
+            if slug not in SKIPPED_HISTORY:
+                db.execute("UPDATE list_articles SET history_saved_at = ? "
+                           "WHERE article_slug = ?",
+                           (datetime.now(timezone.utc).isoformat(timespec="seconds"), slug))
+                db.commit()
             time.sleep(args.delay)
         context.close()
     print(f"Downloaded {added} revisions.", file=sys.stderr)
 
 
-TABLES = ("revisions", "article_revisions", "article_products")
+TABLES = ("revisions", "article_revisions", "article_products",
+          "list_articles", "list_coverage")
 
 
 def export(args: argparse.Namespace) -> None:
@@ -670,7 +755,8 @@ def main() -> None:
     m.add_argument("--delay", type=float, default=2.0,
                    help="seconds to wait between page loads (default: %(default)s)")
     m.add_argument("--refresh", action="store_true",
-                   help="read products and revisions again, also if they are already saved")
+                   help="read the whole list, the products, and the revisions again, "
+                        "also if they are already saved")
     m.add_argument("--headed", action="store_true", help="show the browser window")
     m.add_argument("--profile-dir", default=".kb_revisions_browser",
                    help="browser profile folder that keeps cookies (default: %(default)s)")
