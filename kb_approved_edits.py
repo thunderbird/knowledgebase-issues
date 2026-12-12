@@ -5,12 +5,13 @@
 """List every approved edit of the Thunderbird KB articles, as CSV and Markdown.
 
 The script reads kb_revisions.sqlite. It lists approved revisions by all
-editors of the en-US articles in the products "Thunderbird" and
+editors of the articles of one locale (default en-US) in the products "Thunderbird" and
 "Thunderbird for Android". A revision counts if its creation time, in
 Vancouver time, is on or after --since. Templates and redirect pages do not
 count, the same as in kb_monthly_report.py.
 
     uv run kb_approved_edits.py --since 2025-01-01
+    uv run kb_approved_edits.py --since 2026-01-01 --locale de
 """
 
 from __future__ import annotations
@@ -106,7 +107,9 @@ def main() -> None:
     rows = collect(sqlite3.connect(args.db), args.locale, args.since)
     out = Path(args.out_dir)
     out.mkdir(exist_ok=True)
-    stem = out / f"thunderbird_approved_edits_since_{args.since}"
+    # The en-US files keep their old names. Other locales have the locale in the name.
+    suffix = "" if args.locale == "en-US" else f"_{args.locale}"
+    stem = out / f"thunderbird_approved_edits{suffix}_since_{args.since}"
     with stem.with_suffix(".csv").open("w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=COLUMNS)
         writer.writeheader()

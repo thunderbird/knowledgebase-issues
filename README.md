@@ -53,7 +53,7 @@ Open this link in a browser:
 
 https://lite.datasette.io/?sql=https://raw.githubusercontent.com/thunderbird/knowledgebase-issues/main/kb_revisions.sql
 
-Datasette Lite runs in your browser. You do not install anything. The link loads the latest `kb_revisions.sql` from `main`. The file is 22 MB, so the first page takes a few seconds. Changes that you make stay in your browser tab.
+Datasette Lite runs in your browser. You do not install anything. The link loads the latest `kb_revisions.sql` from `main`. The file is about 70 MB, so the first page can take some time. Changes that you make stay in your browser tab.
 
 ### From the command line
 
