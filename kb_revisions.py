@@ -791,31 +791,63 @@ TABLES = ("revisions", "article_revisions", "article_products",
 ORDER_BY = {"article_products": "locale, article_slug", "list_articles": "locale, article_slug"}
 
 
+# The export writes NULL for these columns. They are large, no report reads
+# them, and the scraper can read them again from the site (issue #288).
+SKIP_COLUMNS = ("content_html",)
+# The export writes the rows of this table to one file for each locale.
+SPLIT_TABLE = "article_revisions"
+
+
+def insert_lines(db: sqlite3.Connection, table: str, where: str = "",
+                 params: tuple = ()) -> list[str]:
+    """Return one INSERT statement for each row of a table, in key order."""
+    cols = [r[1] for r in db.execute(f"PRAGMA table_info({table})")]
+    values = " || ',' || ".join("'NULL'" if c in SKIP_COLUMNS else f"quote({c})"
+                                for c in cols)
+    query = (f"SELECT 'INSERT INTO {table} ({', '.join(cols)}) VALUES (' || {values} "
+             f"|| ');' FROM {table} {where} ORDER BY {ORDER_BY.get(table, cols[0])}")
+    return [line for (line,) in db.execute(query, params)]
+
+
 def export(args: argparse.Namespace) -> None:
-    """Write the database as SQL text, one INSERT per row, in revision_id order.
+    """Write the database as SQL text, one INSERT per row, in key order.
 
     Git stores text changes as small deltas, so a new revision adds only a
     few lines to the repository. The .sqlite file changes in many places.
+    The file kb_revisions.sql has the schema and the small tables. The rows
+    of article_revisions are in data/article_revisions_<locale>.sql, one file
+    for each locale, so that no file is near the 100 MB limit of GitHub.
     """
     db = sqlite3.connect(args.db)
     out = Path(args.sql)
     with out.open("w", encoding="utf-8", newline="\n") as f:
         f.write("-- Made by: uv run kb_revisions.py export\n")
         f.write("-- Rebuild with: uv run kb_revisions.py import\n")
+        f.write(f"-- The rows of {SPLIT_TABLE} are in {args.data_dir}/. "
+                f"The column content_html is NULL.\n")
         f.write("BEGIN TRANSACTION;\n")
         f.write(SCHEMA.strip() + "\n")
         for table in TABLES:
-            cols = [r[1] for r in db.execute(f"PRAGMA table_info({table})")]
-            values = " || ',' || ".join(f"quote({c})" for c in cols)
-            query = (f"SELECT 'INSERT INTO {table} ({', '.join(cols)}) VALUES (' "
-                     f"|| {values} || ');' FROM {table} ORDER BY {ORDER_BY.get(table, cols[0])}")
-            count = 0
-            for (line,) in db.execute(query):
-                f.write(line + "\n")
-                count += 1
-            print(f"{table}: {count} rows", file=sys.stderr)
+            if table == SPLIT_TABLE:
+                continue
+            lines = insert_lines(db, table)
+            f.writelines(line + "\n" for line in lines)
+            print(f"{table}: {len(lines)} rows", file=sys.stderr)
         f.write("COMMIT;\n")
     print(f"Wrote {out}.", file=sys.stderr)
+
+    data_dir = Path(args.data_dir)
+    data_dir.mkdir(exist_ok=True)
+    locales = [r[0] for r in db.execute(f"SELECT DISTINCT locale FROM {SPLIT_TABLE} ORDER BY 1")]
+    for locale in locales:
+        lines = insert_lines(db, SPLIT_TABLE, "WHERE locale IS ?", (locale,))
+        path = data_dir / f"{SPLIT_TABLE}_{locale or 'unknown'}.sql"
+        with path.open("w", encoding="utf-8", newline="\n") as f:
+            f.write("BEGIN TRANSACTION;\n")
+            f.writelines(line + "\n" for line in lines)
+            f.write("COMMIT;\n")
+        print(f"{SPLIT_TABLE} {locale}: {len(lines)} rows, wrote {path} "
+              f"({path.stat().st_size / 1048576:.1f} MB).", file=sys.stderr)
 
 
 def import_sql(args: argparse.Namespace) -> None:
@@ -827,6 +859,8 @@ def import_sql(args: argparse.Namespace) -> None:
     tmp.unlink(missing_ok=True)
     db = sqlite3.connect(tmp)
     db.executescript(Path(args.sql).read_text(encoding="utf-8"))
+    for path in sorted(Path(args.data_dir).glob(f"{SPLIT_TABLE}_*.sql")):
+        db.executescript(path.read_text(encoding="utf-8"))
     counts = {t: db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in TABLES}
     db.close()
     tmp.replace(db_path)
@@ -930,10 +964,14 @@ def main() -> None:
 
     e = sub.add_parser("export", help="write the database as SQL text for Git")
     e.add_argument("--sql", default="kb_revisions.sql", help="SQL file (default: %(default)s)")
+    e.add_argument("--data-dir", default="data",
+                   help="folder for the files of article_revisions (default: %(default)s)")
     e.set_defaults(func=export)
 
     i = sub.add_parser("import", help="make the database from the SQL text")
     i.add_argument("--sql", default="kb_revisions.sql", help="SQL file (default: %(default)s)")
+    i.add_argument("--data-dir", default="data",
+                   help="folder with the files of article_revisions (default: %(default)s)")
     i.add_argument("--force", action="store_true", help="replace the database if it exists")
     i.set_defaults(func=import_sql)
 

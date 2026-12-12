@@ -29,6 +29,6 @@ jobs:
           uv run kb_revisions.py export
           \`\`\`
 
-          Then check the report, add its link to the README, commit \`kb_revisions.sql\` and \`reports/\`, and add a comment with the link to thunderbird/thunderbird-metrics-and-reports#99. Close this issue when the report is merged.
+          Then check the report, add its link to the README, commit \`kb_revisions.sql\`, \`data/\`, and \`reports/\`, and add a comment with the link to thunderbird/thunderbird-metrics-and-reports#99. Close this issue when the report is merged.
           BODY
           gh issue create --title "Make the Thunderbird KB report for ${month}" --body-file body.md
