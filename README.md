@@ -22,6 +22,10 @@ Monthly report for all editors, Thunderbird articles only (metrics issue thunder
 
 Monthly reports for each month from January 2025 to October 2026 are in the [reports folder](https://github.com/thunderbird/knowledgebase-issues/tree/main/reports). The file names look like `thunderbird_changed_2025-06.html`. On the site, replace `2026-11` in the link above with the month.
 
+Top 30 en-US Thunderbird Desktop articles by views, with the date of their last edit and last human edit, oldest first (issue #292):
+
+- [Top 30 articles by last edit](https://github.com/thunderbird/knowledgebase-issues/blob/main/reports/thunderbird_top_articles_last_edit_2026-12-12.md)
+
 All approved edits of the Thunderbird Desktop and Android articles since January 1, 2025 (all editors, en-US, 506 edits):
 
 - [Markdown table](https://github.com/thunderbird/knowledgebase-issues/blob/main/reports/thunderbird_approved_edits_since_2025-01-01.md)
