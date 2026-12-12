@@ -32,6 +32,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urljoin, urlparse
 from zoneinfo import ZoneInfo
 
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import Page, TimeoutError as PlaywrightTimeout, sync_playwright
 
 BASE_URL = "https://support.mozilla.org"
@@ -352,8 +353,9 @@ def save_article_history(page: Page, db: sqlite3.Connection, args: argparse.Name
     url = f"{BASE_URL}/{locale}/kb/{slug}/history"
     try:
         wait_for(page, url, "#revision-list", timeout_ms)
-    except PlaywrightTimeout:
-        print(f"  Timeout, skipped: {url}", file=sys.stderr)
+    except PlaywrightError as error:
+        # A timeout or an HTTP error page. A later run tries this article again.
+        print(f"  {type(error).__name__}, skipped: {url}", file=sys.stderr)
         return 0
     rows = page.evaluate(HISTORY_JS)
     status = dict(db.execute(
@@ -519,8 +521,9 @@ def month(args: argparse.Namespace) -> None:
                     page.wait_for_selector("#document_metadata, #revision-list, .wiki-doc",
                                            state="attached", timeout=PAGE_TIMEOUT_MS)
                     data = page.evaluate(PRODUCTS_JS)
-                except PlaywrightTimeout:
-                    print(f"  Timeout, skipped: {url}", file=sys.stderr)
+                except PlaywrightError as error:
+                    # A timeout or an HTTP error page, for example a redirect article.
+                    print(f"  {type(error).__name__}, skipped: {url}", file=sys.stderr)
                     continue
                 known[slug] = data["products"] or ""
                 db.execute(
