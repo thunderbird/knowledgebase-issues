@@ -648,11 +648,13 @@ def month(args: argparse.Namespace) -> None:
     """
     db = sqlite3.connect(args.db)
     init_db(db)
-    if not (args.from_products or args.month or args.since):
-        sys.exit("Give --month, --since, or --from-products.")
+    if not (args.from_products or args.month or args.since or args.slug):
+        sys.exit("Give --month, --since, --from-products, or --slug.")
+    # With only --slug, the script reads no list: it reads the named articles.
+    slug_only = bool(args.slug) and not (args.from_products or args.month or args.since)
     segments: list[tuple[str, str]] = []
     row = None
-    if not args.from_products:
+    if not (args.from_products or slug_only):
         if args.since:
             start = datetime.strptime(args.since, "%Y-%m-%d").replace(tzinfo=VANCOUVER)
             end = datetime.now(VANCOUVER)
@@ -673,7 +675,7 @@ def month(args: argparse.Namespace) -> None:
         page = context.pages[0] if context.pages else context.new_page()
         print("If the browser shows a challenge, complete it in the window.", file=sys.stderr)
         page_number = 0
-        if not segments and not args.from_products:
+        if not segments and not (args.from_products or slug_only):
             print("The saved list already covers this range. Not reading the list.",
                   file=sys.stderr)
         for seg_from, seg_to in segments:
@@ -712,15 +714,22 @@ def month(args: argparse.Namespace) -> None:
             found = read_product_articles(page, args)
             now = datetime.now(timezone.utc).isoformat(timespec="seconds")
             for slug, item in found.items():
+                # Keep the products that an earlier run saved, and add the new ones.
+                saved = db.execute(
+                    "SELECT products FROM article_products WHERE locale = ? AND article_slug = ?",
+                    (args.locale, slug)).fetchone()
+                names = [n.strip() for n in ((saved[0] if saved else "") or "").split(",")
+                         if n.strip()]
+                names += [n for n in item["products"] if n not in names]
                 db.execute(
                     "INSERT OR REPLACE INTO article_products VALUES (?, ?, ?, ?, ?, ?)",
                     (slug, args.locale, item["article_title"], item["article_url"],
-                     ", ".join(item["products"]), now))
+                     ", ".join(names), now))
             db.commit()
             articles.update(found)
             print(f"{len(articles)} {args.locale} Thunderbird articles on the product pages.",
                   file=sys.stderr)
-        else:
+        elif not slug_only:
             # Also handle the saved articles that need a product check or a history.
             read_count = len(articles)
             pending = db.execute(
@@ -734,6 +743,12 @@ def month(args: argparse.Namespace) -> None:
                   f"list in this run, and the saved articles that are not finished.",
                   file=sys.stderr)
 
+        # If no list or product page was loaded, the first article page can show the
+        # challenge, so it gets the long timeout (--challenge-timeout).
+        first_load = page_number == 0 and not args.from_products
+        for slug in args.slug:
+            articles.setdefault(slug, {
+                "article_title": None, "article_url": f"{BASE_URL}/{args.locale}/kb/{slug}"})
         known = dict(db.execute(
             "SELECT article_slug, products FROM article_products WHERE locale = ?",
             (args.locale,)))
@@ -742,13 +757,17 @@ def month(args: argparse.Namespace) -> None:
             title = item.get("article_title") or slug
             if title.startswith("Template:"):
                 continue
-            if not args.from_products and (slug not in known or args.refresh):
+            if "products" not in item and (slug not in known or args.refresh):
                 url = f"{BASE_URL}/{args.locale}/kb/{slug}"
+                wait_ms = args.challenge_timeout * 1000 if first_load else PAGE_TIMEOUT_MS
+                first_load = False
                 try:
                     wait_for(page, url, "body")
                     page.wait_for_selector("#document_metadata, #revision-list, .wiki-doc",
-                                           state="attached", timeout=PAGE_TIMEOUT_MS)
+                                           state="attached", timeout=wait_ms)
                     data = page.evaluate(PRODUCTS_JS)
+                    if not item.get("article_title"):
+                        title = data.get("article_title") or slug
                 except PlaywrightError as error:
                     # A timeout or an HTTP error page, for example a redirect article.
                     print(f"  {short_error(error)}, skipped: {url}", file=sys.stderr)
@@ -772,8 +791,10 @@ def month(args: argparse.Namespace) -> None:
         for number, (slug, title, article_url) in enumerate(thunderbird, 1):
             print(f"Thunderbird article {number}/{len(thunderbird)}: {title}", file=sys.stderr)
             SKIPPED_HISTORY.discard(slug)
-            added += save_article_history(page, db, args, slug, title, article_url,
-                                          args.locale, PAGE_TIMEOUT_MS)
+            added += save_article_history(
+                page, db, args, slug, title, article_url, args.locale,
+                args.challenge_timeout * 1000 if first_load else PAGE_TIMEOUT_MS)
+            first_load = False
             if slug not in SKIPPED_HISTORY:
                 db.execute("UPDATE list_articles SET history_saved_at = ? "
                            "WHERE locale = ? AND article_slug = ?",
@@ -956,6 +977,9 @@ def main() -> None:
                       help="read all revisions from this date (Vancouver time) to today, "
                            "for example 2025-01-01")
     m.add_argument("--locale", default="en-US", help="KB locale (default: %(default)s)")
+    m.add_argument("--slug", action="append", default=[], metavar="SLUG",
+                   help="read the history of this article, for example an article that the "
+                        "product pages do not list (repeat the option for more articles)")
     m.add_argument("--from-products", action="store_true",
                    help="read the articles from the Thunderbird Desktop and Android product "
                         "pages, not from the revisions list (use it instead of --month and "
