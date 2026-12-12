@@ -82,20 +82,22 @@ CREATE TABLE IF NOT EXISTS article_revisions ({COLUMNS},
 CREATE INDEX IF NOT EXISTS idx_article_revisions_article
     ON article_revisions (article_slug, created);
 CREATE TABLE IF NOT EXISTS article_products (
-    article_slug             TEXT PRIMARY KEY,
+    article_slug             TEXT,
     locale                   TEXT,
     article_title            TEXT,
     article_url              TEXT,
     products                 TEXT,
-    checked_at               TEXT
+    checked_at               TEXT,
+    PRIMARY KEY (locale, article_slug)
 );
 CREATE TABLE IF NOT EXISTS list_articles (
-    article_slug             TEXT PRIMARY KEY,
+    article_slug             TEXT,
     locale                   TEXT,
     article_title            TEXT,
     article_url              TEXT,
     seen_at                  TEXT,
-    history_saved_at         TEXT
+    history_saved_at         TEXT,
+    PRIMARY KEY (locale, article_slug)
 );
 CREATE TABLE IF NOT EXISTS list_coverage (
     locale                   TEXT PRIMARY KEY,
@@ -104,6 +106,23 @@ CREATE TABLE IF NOT EXISTS list_coverage (
     read_at                  TEXT
 );
 """
+
+def init_db(db: sqlite3.Connection) -> None:
+    """Make the tables. Replace the old tables that have the slug alone as the key.
+
+    A translated article can have the same slug as the English article, so
+    the key of article_products and list_articles is the locale and the slug.
+    """
+    for table in ("article_products", "list_articles"):
+        pk = [r[1] for r in db.execute(f"PRAGMA table_info({table})") if r[5]]
+        if pk == ["article_slug"]:
+            db.execute(f"ALTER TABLE {table} RENAME TO {table}_old")
+            db.executescript(SCHEMA)
+            db.execute(f"INSERT INTO {table} SELECT * FROM {table}_old")
+            db.execute(f"DROP TABLE {table}_old")
+            db.commit()
+    db.executescript(SCHEMA)
+
 
 # Product titles on SUMO, as the article page shows them.
 THUNDERBIRD_PRODUCTS = ("Thunderbird", "Thunderbird for Android")
@@ -140,6 +159,65 @@ HISTORY_JS = """
   };
 }).filter(r => r.revision_url)
 """
+
+# JavaScript that reads the topic links on a product page. The product page
+# links to /<locale>/products/<product>/<topic>.
+TOPICS_JS = """
+(args) => {
+  const re = new RegExp('^/' + args.locale + '/products/' + args.product + '/[^/?#]+$');
+  return [...new Set([...document.querySelectorAll('a')]
+    .map(a => a.getAttribute('href')).filter(h => h && re.test(h)))];
+}
+"""
+
+# JavaScript that reads the articles on a topic page. The page lists all
+# articles of the topic, also the articles of its subtopics.
+TOPIC_ARTICLES_JS = """
+() => [...document.querySelectorAll('.topic-doc-list--title a')].map(a => ({
+  article_title: a.textContent.trim(), article_url: a.href,
+}))
+"""
+
+# The Thunderbird products on SUMO: the product page name and the product title.
+PRODUCT_PAGES = {"thunderbird": "Thunderbird", "thunderbird-android": "Thunderbird for Android"}
+
+
+def read_product_articles(page: Page, args: argparse.Namespace) -> dict[str, dict]:
+    """Read the articles that the Thunderbird product pages list, for one locale.
+
+    Returns slug -> {article_title, article_url, products}. The products are
+    the product titles of the pages that list the article.
+    """
+    found: dict[str, dict] = {}
+    first = True
+    for product, title in PRODUCT_PAGES.items():
+        url = f"{BASE_URL}/{args.locale}/products/{product}"
+        print(f"Product page: {url}", file=sys.stderr)
+        wait_for(page, url, f'a[href^="/{args.locale}/products/{product}/"]',
+                 args.challenge_timeout * 1000 if first else PAGE_TIMEOUT_MS)
+        first = False
+        topics = page.evaluate(TOPICS_JS, {"locale": args.locale, "product": product})
+        print(f"  {len(topics)} topics", file=sys.stderr)
+        time.sleep(args.delay)
+        for topic in topics:
+            try:
+                wait_for(page, urljoin(BASE_URL, topic), ".topic-doc-list--title a")
+            except PlaywrightError as error:
+                print(f"  {short_error(error)}, skipped: {topic}", file=sys.stderr)
+                continue
+            for item in page.evaluate(TOPIC_ARTICLES_JS):
+                match = re.search(r"/kb/([^/?#]+)", item["article_url"])
+                if not match:
+                    continue
+                entry = found.setdefault(match.group(1), {
+                    "article_title": item["article_title"],
+                    "article_url": item["article_url"], "products": []})
+                if title not in entry["products"]:
+                    entry["products"].append(title)
+            print(f"  {topic}: {len(found)} articles so far", file=sys.stderr)
+            time.sleep(args.delay)
+    return found
+
 
 # JavaScript that reads the product titles on one article page. The page
 # joins the titles with ", " in the tooltip of the product line. Some pages
@@ -197,6 +275,11 @@ def yes_no(text: str | None) -> int | None:
     return None
 
 
+def short_error(error: Exception) -> str:
+    lines = str(error).splitlines()
+    return f"{type(error).__name__}: {lines[0][:60]}" if lines else type(error).__name__
+
+
 def wait_for(page: Page, url: str, selector: str, timeout_ms: int = PAGE_TIMEOUT_MS) -> None:
     """Load a URL and wait until the SUMO content is on the page.
 
@@ -204,8 +287,52 @@ def wait_for(page: Page, url: str, selector: str, timeout_ms: int = PAGE_TIMEOUT
     complete the challenge in the browser window, and then SUMO shows the
     real page.
     """
-    page.goto(url, wait_until="domcontentloaded", timeout=PAGE_TIMEOUT_MS)
+    response = page.goto(url, wait_until="domcontentloaded", timeout=PAGE_TIMEOUT_MS)
+    if response is not None and response.status in (404, 410):
+        # The page does not exist, for example an archived or untranslated article.
+        raise PlaywrightError(f"HTTP {response.status}")
     page.wait_for_selector(selector, state="attached", timeout=timeout_ms)
+
+
+def parse_info_positional(info: list[dict]) -> dict:
+    """Read the "Revision Information" list of a translated page, without the labels.
+
+    The labels are in the language of the page, for example "Erstellt" in
+    German. The order of the items is the same in all languages, so this
+    function reads the items by position. The word for "yes" is the text of
+    the first "Reviewed" item when a reviewed date follows it.
+    """
+    items = [i for i in info if i["label"] or i["text"]]
+    row: dict = {}
+    if len(items) < 5:
+        return row
+    if items[0]["text"].isdigit():
+        row["revision_id"] = int(items[0]["text"])
+    row["created"] = items[1]["datetime"] or items[1]["text"]
+    row["creator_name"] = items[2]["text"]
+    row["creator_url"] = items[2]["href"]
+    row["comment"] = items[3]["text"]
+    word = items[4]["text"]  # "Yes" or "No" in the language of the page
+    nxt = items[5] if len(items) > 5 else None
+    if nxt and nxt["datetime"]:
+        row["reviewed"] = 1
+        row["reviewed_date"] = nxt["datetime"]
+        row["reviewed_by"] = items[6]["text"] if len(items) > 6 else None
+        rest = items[7:]
+        if rest:
+            row["is_approved"] = int(rest[0]["text"] == word)
+        if len(rest) > 1:
+            row["is_current"] = int(rest[1]["text"] == word)
+        if len(rest) > 2:
+            row["ready_for_l10n"] = int(rest[2]["text"] == word)
+        if len(rest) > 3 and rest[3]["datetime"]:
+            row["readied_for_l10n_date"] = rest[3]["datetime"]
+            row["readied_for_l10n_by"] = rest[4]["text"] if len(rest) > 4 else None
+    else:
+        row["reviewed"] = 0
+        if nxt:
+            row["ready_for_l10n"] = int(nxt["text"] != word)
+    return row
 
 
 def parse_revision(data: dict, list_item: dict) -> dict:
@@ -231,6 +358,8 @@ def parse_revision(data: dict, list_item: dict) -> dict:
         if query.get("from"):
             row["previous_revision_id"] = int(query["from"][0])
 
+    if not any(i["label"] == "Created" for i in data["info"]):
+        row.update(parse_info_positional(data["info"]))  # a translated page
     for item in data["info"]:
         label, text, when, href = item["label"], item["text"], item["datetime"], item["href"]
         if label == "Revision id":
@@ -293,7 +422,7 @@ def revision_id_from_url(url: str) -> int | None:
 
 def scrape(args: argparse.Namespace) -> None:
     db = sqlite3.connect(args.db)
-    db.executescript(SCHEMA)
+    init_db(db)
     have = known_ids(db)
 
     query = urlencode({"locale": args.locale, "users": args.user})
@@ -375,7 +504,7 @@ def save_article_history(page: Page, db: sqlite3.Connection, args: argparse.Name
         wait_for(page, url, "#revision-list", timeout_ms)
     except PlaywrightError as error:
         # A timeout or an HTTP error page. A later run tries this article again.
-        print(f"  {type(error).__name__}, skipped: {url}", file=sys.stderr)
+        print(f"  {short_error(error)}, skipped: {url}", file=sys.stderr)
         SKIPPED_HISTORY.add(slug)
         return 0
     rows = page.evaluate(HISTORY_JS)
@@ -440,7 +569,7 @@ def save_article_history(page: Page, db: sqlite3.Connection, args: argparse.Name
 def history(args: argparse.Namespace) -> None:
     """Save every revision of each article that the user touched since a date."""
     db = sqlite3.connect(args.db)
-    db.executescript(SCHEMA)
+    init_db(db)
     articles = db.execute(
         """
         SELECT article_slug, MAX(article_title), MAX(article_url), MAX(locale)
@@ -518,19 +647,24 @@ def month(args: argparse.Namespace) -> None:
        history it has not saved yet, for example after a skipped page.
     """
     db = sqlite3.connect(args.db)
-    db.executescript(SCHEMA)
-    if args.since:
-        start = datetime.strptime(args.since, "%Y-%m-%d").replace(tzinfo=VANCOUVER)
-        end = datetime.now(VANCOUVER)
-    else:
-        start, end = month_window(args.month)
-    # The list filters on server dates at 00:00. Read one more day at each
-    # end, and the report keeps only the revisions inside the range.
-    want_from = (start - timedelta(days=1)).date().isoformat()
-    want_to = (end + timedelta(days=1)).date().isoformat()
-    row = db.execute("SELECT covered_from, covered_to FROM list_coverage WHERE locale = ?",
-                     (args.locale,)).fetchone()
-    segments = list_segments(row, want_from, want_to, args.refresh)
+    init_db(db)
+    if not (args.from_products or args.month or args.since):
+        sys.exit("Give --month, --since, or --from-products.")
+    segments: list[tuple[str, str]] = []
+    row = None
+    if not args.from_products:
+        if args.since:
+            start = datetime.strptime(args.since, "%Y-%m-%d").replace(tzinfo=VANCOUVER)
+            end = datetime.now(VANCOUVER)
+        else:
+            start, end = month_window(args.month)
+        # The list filters on server dates at 00:00. Read one more day at each
+        # end, and the report keeps only the revisions inside the range.
+        want_from = (start - timedelta(days=1)).date().isoformat()
+        want_to = (end + timedelta(days=1)).date().isoformat()
+        row = db.execute("SELECT covered_from, covered_to FROM list_coverage WHERE locale = ?",
+                         (args.locale,)).fetchone()
+        segments = list_segments(row, want_from, want_to, args.refresh)
 
     articles: dict[str, dict] = {}
     with sync_playwright() as p:
@@ -539,7 +673,7 @@ def month(args: argparse.Namespace) -> None:
         page = context.pages[0] if context.pages else context.new_page()
         print("If the browser shows a challenge, complete it in the window.", file=sys.stderr)
         page_number = 0
-        if not segments:
+        if not segments and not args.from_products:
             print("The saved list already covers this range. Not reading the list.",
                   file=sys.stderr)
         for seg_from, seg_to in segments:
@@ -564,7 +698,7 @@ def month(args: argparse.Namespace) -> None:
                 db.execute(
                     "INSERT INTO list_articles (article_slug, locale, article_title, "
                     "article_url, seen_at) VALUES (?, ?, ?, ?, ?) "
-                    "ON CONFLICT(article_slug) DO UPDATE SET article_title = excluded.article_title, "
+                    "ON CONFLICT(locale, article_slug) DO UPDATE SET article_title = excluded.article_title, "
                     "article_url = excluded.article_url, seen_at = excluded.seen_at",
                     (slug, args.locale, item.get("article_title"), item.get("article_url"), now))
             seen_from = want_from
@@ -574,25 +708,41 @@ def month(args: argparse.Namespace) -> None:
             db.execute("INSERT OR REPLACE INTO list_coverage VALUES (?, ?, ?, ?)",
                        (args.locale, seen_from, seen_to, now))
             db.commit()
-        # Also handle the saved articles that need a product check or a history.
-        read_count = len(articles)
-        pending = db.execute(
-            "SELECT article_slug, article_title, article_url FROM list_articles "
-            "WHERE locale = ? AND (history_saved_at IS NULL OR article_slug NOT IN "
-            "(SELECT article_slug FROM article_products))", (args.locale,)).fetchall()
-        for slug, title, url in pending:
-            articles.setdefault(slug, {"article_title": title, "article_url": url})
-        print(f"{len(articles)} {args.locale} articles to check: {read_count} from the "
-              f"list in this run, and the saved articles that are not finished.",
-              file=sys.stderr)
+        if args.from_products:
+            found = read_product_articles(page, args)
+            now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            for slug, item in found.items():
+                db.execute(
+                    "INSERT OR REPLACE INTO article_products VALUES (?, ?, ?, ?, ?, ?)",
+                    (slug, args.locale, item["article_title"], item["article_url"],
+                     ", ".join(item["products"]), now))
+            db.commit()
+            articles.update(found)
+            print(f"{len(articles)} {args.locale} Thunderbird articles on the product pages.",
+                  file=sys.stderr)
+        else:
+            # Also handle the saved articles that need a product check or a history.
+            read_count = len(articles)
+            pending = db.execute(
+                "SELECT article_slug, article_title, article_url FROM list_articles "
+                "WHERE locale = ? AND (history_saved_at IS NULL OR NOT EXISTS ("
+                "SELECT 1 FROM article_products p WHERE p.locale = list_articles.locale "
+                "AND p.article_slug = list_articles.article_slug))", (args.locale,)).fetchall()
+            for slug, title, url in pending:
+                articles.setdefault(slug, {"article_title": title, "article_url": url})
+            print(f"{len(articles)} {args.locale} articles to check: {read_count} from the "
+                  f"list in this run, and the saved articles that are not finished.",
+                  file=sys.stderr)
 
-        known = dict(db.execute("SELECT article_slug, products FROM article_products"))
+        known = dict(db.execute(
+            "SELECT article_slug, products FROM article_products WHERE locale = ?",
+            (args.locale,)))
         thunderbird = []
         for number, (slug, item) in enumerate(sorted(articles.items()), 1):
             title = item.get("article_title") or slug
             if title.startswith("Template:"):
                 continue
-            if slug not in known or args.refresh:
+            if not args.from_products and (slug not in known or args.refresh):
                 url = f"{BASE_URL}/{args.locale}/kb/{slug}"
                 try:
                     wait_for(page, url, "body")
@@ -601,7 +751,7 @@ def month(args: argparse.Namespace) -> None:
                     data = page.evaluate(PRODUCTS_JS)
                 except PlaywrightError as error:
                     # A timeout or an HTTP error page, for example a redirect article.
-                    print(f"  {type(error).__name__}, skipped: {url}", file=sys.stderr)
+                    print(f"  {short_error(error)}, skipped: {url}", file=sys.stderr)
                     continue
                 known[slug] = data["products"] or ""
                 db.execute(
@@ -626,8 +776,9 @@ def month(args: argparse.Namespace) -> None:
                                           args.locale, PAGE_TIMEOUT_MS)
             if slug not in SKIPPED_HISTORY:
                 db.execute("UPDATE list_articles SET history_saved_at = ? "
-                           "WHERE article_slug = ?",
-                           (datetime.now(timezone.utc).isoformat(timespec="seconds"), slug))
+                           "WHERE locale = ? AND article_slug = ?",
+                           (datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                            args.locale, slug))
                 db.commit()
             time.sleep(args.delay)
         context.close()
@@ -636,6 +787,8 @@ def month(args: argparse.Namespace) -> None:
 
 TABLES = ("revisions", "article_revisions", "article_products",
           "list_articles", "list_coverage")
+# The key of these tables has two columns, so the export sorts on both.
+ORDER_BY = {"article_products": "locale, article_slug", "list_articles": "locale, article_slug"}
 
 
 def export(args: argparse.Namespace) -> None:
@@ -655,7 +808,7 @@ def export(args: argparse.Namespace) -> None:
             cols = [r[1] for r in db.execute(f"PRAGMA table_info({table})")]
             values = " || ',' || ".join(f"quote({c})" for c in cols)
             query = (f"SELECT 'INSERT INTO {table} ({', '.join(cols)}) VALUES (' "
-                     f"|| {values} || ');' FROM {table} ORDER BY {cols[0]}")
+                     f"|| {values} || ');' FROM {table} ORDER BY {ORDER_BY.get(table, cols[0])}")
             count = 0
             for (line,) in db.execute(query):
                 f.write(line + "\n")
@@ -745,13 +898,17 @@ def main() -> None:
 
     m = sub.add_parser("month", help="save the Thunderbird articles that any editor "
                                      "changed in a month")
-    when = m.add_mutually_exclusive_group(required=True)
+    when = m.add_mutually_exclusive_group()
     when.add_argument("--month", metavar="YYYY-MM",
                       help="month in Vancouver time, for example 2026-11")
     when.add_argument("--since", metavar="YYYY-MM-DD",
                       help="read all revisions from this date (Vancouver time) to today, "
                            "for example 2025-01-01")
     m.add_argument("--locale", default="en-US", help="KB locale (default: %(default)s)")
+    m.add_argument("--from-products", action="store_true",
+                   help="read the articles from the Thunderbird Desktop and Android product "
+                        "pages, not from the revisions list (use it instead of --month and "
+                        "--since)")
     m.add_argument("--delay", type=float, default=2.0,
                    help="seconds to wait between page loads (default: %(default)s)")
     m.add_argument("--refresh", action="store_true",

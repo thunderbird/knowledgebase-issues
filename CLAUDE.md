@@ -79,13 +79,19 @@ The `month` command reads the revisions list of all editors, reads the products 
 
 The `month` command saves the articles of the list in `list_articles` and the dates that it read in `list_coverage` (issue #279). A later run reads only the dates that it has not read, so a retry after a failure does not read the list again. It saves the history of the Thunderbird articles that it found in the run and of the saved articles whose history is not saved yet, for example after a skipped page. `--refresh` reads the whole list and all pages again.
 
+To save the translations of another locale, use `--from-products` with `--locale` (issue #284). The command reads the articles from the product pages of Thunderbird Desktop and Thunderbird for Android and their topic pages (`/<locale>/products/thunderbird/<topic>`), so it does not read the revisions list and does not check the product of each article. It then saves the history of these articles. The key of `article_products` and `list_articles` is the locale and the slug, because a translated article can have the same slug as the English article.
+
+```
+uv run kb_revisions.py month --from-products --locale de --headed
+```
+
 To save the history of earlier months in one run, use `--since` instead of `--month`. It reads the revisions of all editors from the date (Vancouver time) to today (issue #276).
 
 ```
 uv run kb_revisions.py month --since 2025-01-01 --headed
 ```
 
-`kb_approved_edits.py` lists every approved edit of the Thunderbird articles since a date, by all editors, as `reports/thunderbird_approved_edits_since_<date>.csv` and `.md`. It reads the same tables and skips the same templates and redirect pages as the monthly report.
+`kb_approved_edits.py` lists every approved edit of the Thunderbird articles since a date, by all editors, as `reports/thunderbird_approved_edits_since_<date>.csv` and `.md`. It reads the same tables and skips the same templates and redirect pages as the monthly report. For a locale other than en-US, add `--locale`, and the file names have the locale in them.
 
 ```
 uv run kb_approved_edits.py --since 2025-01-01
