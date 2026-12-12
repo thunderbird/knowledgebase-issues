@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thunderbird KB articles created or changed in 2026-03</title>
+<style>
+  body { font-family: Arial, sans-serif; }
+  table { border-collapse: collapse; }
+  th, td { border: 1px solid #999; padding: 4px 8px; text-align: left; }
+  th { background: #eee; }
+</style>
+</head>
+<body>
+<h1>Thunderbird KB articles created or changed in 2026-03</h1>
+<p>All editors. Approved revisions only. Times are Vancouver time.
+Significant means 20% or more of the words changed.
+A new article has no approved revision before the month.
+Click a column heading to sort the table.</p>
+<h2>Thunderbird Desktop</h2>
+<table>
+  <thead><tr><th>Date</th><th>Article</th><th>New</th><th>Percent changed</th><th>Words added</th><th>Words removed</th><th>Revisions</th><th>Editors</th><th>Significant</th></tr></thead>
+  <tbody>
+    <tr><td>2026-03-31</td><td><a href="https://support.mozilla.org/en-US/kb/channel-choices-thunderbird-snap-and-flatpak">Channel Choices for Thunderbird Snap and Flatpak</a></td><td>yes</td><td style="text-align:right">100</td><td style="text-align:right">392</td><td style="text-align:right">0</td><td style="text-align:right">2</td><td>Mark Heijl, Roland Tanglao</td><td>yes</td></tr>
+    <tr><td>2026-03-15</td><td><a href="https://support.mozilla.org/en-US/kb/thunderbird-and-yahoo">OAuth2 Authentication for Yahoo, AOL and ATT</a></td><td>no</td><td style="text-align:right">49</td><td style="text-align:right">865</td><td style="text-align:right">259</td><td style="text-align:right">4</td><td>Roland Tanglao, Wayne Mery</td><td>yes</td></tr>
+    <tr><td>2026-03-23</td><td><a href="https://support.mozilla.org/en-US/kb/faq-changing-imap-pop">FAQ Changing IMAP to POP</a></td><td>no</td><td style="text-align:right">5</td><td style="text-align:right">20</td><td style="text-align:right">27</td><td style="text-align:right">1</td><td>Mark Heijl</td><td>no</td></tr>
+    <tr><td>2026-03-01</td><td><a href="https://support.mozilla.org/en-US/kb/using-lightning-google-calendar">Using Thunderbird with Google Calendar</a></td><td>no</td><td style="text-align:right">5</td><td style="text-align:right">12</td><td style="text-align:right">13</td><td style="text-align:right">2</td><td>Mark Heijl, Wayne Mery</td><td>no</td></tr>
+    <tr><td>2026-03-17</td><td><a href="https://support.mozilla.org/en-US/kb/getting-started-thunderbird">Get started with Thunderbird</a></td><td>no</td><td style="text-align:right">2</td><td style="text-align:right">14</td><td style="text-align:right">14</td><td style="text-align:right">1</td><td>Mark Heijl</td><td>no</td></tr>
+  </tbody>
+</table>
+<p>5 articles: 1 new, 1 older with a significant change.</p>
+<h2>Thunderbird for Android</h2>
+<table>
+  <thead><tr><th>Date</th><th>Article</th><th>New</th><th>Percent changed</th><th>Words added</th><th>Words removed</th><th>Revisions</th><th>Editors</th><th>Significant</th></tr></thead>
+  <tbody>
+
+  </tbody>
+</table>
+<p>0 articles: 0 new, 0 older with a significant change.</p>
+<script>
+// Click a column heading to sort the table. Google Docs does not keep this.
+document.querySelectorAll('th').forEach(th => {
+  const col = th.cellIndex;
+  th.style.cursor = 'pointer';
+  th.addEventListener('click', () => {
+    const body = th.closest('table').tBodies[0];
+    const asc = th.dataset.asc !== 'true';
+    th.dataset.asc = asc;
+    [...body.rows]
+      .sort((a, b) => {
+        const x = a.cells[col].innerText, y = b.cells[col].innerText;
+        const nx = parseFloat(x), ny = parseFloat(y);
+        const c = (!isNaN(nx) && !isNaN(ny) && /^[\d.]+$/.test(x + y)) ? nx - ny : x.localeCompare(y);
+        return c * (asc ? 1 : -1);
+      })
+      .forEach(r => body.appendChild(r));
+  });
+});
+</script>
+</body>
+</html>

@@ -83,4 +83,10 @@ To save the history of earlier months in one run, use `--since` instead of `--mo
 uv run kb_revisions.py month --since 2025-01-01 --headed
 ```
 
+`kb_approved_edits.py` lists every approved edit of the Thunderbird articles since a date, by all editors, as `reports/thunderbird_approved_edits_since_<date>.csv` and `.md`. It reads the same tables and skips the same templates and redirect pages as the monthly report.
+
+```
+uv run kb_approved_edits.py --since 2025-01-01
+```
+
 The monthly run is automatic in part. `monthly_report.sh` makes the report for the previous month and does not commit. A launchd job starts it at 08:05 on the 1st (install it with the commands in the README). The workflow `.github/workflows/monthly-kb-report-reminder.yml` opens a reminder issue with the commands at the same time (15:05 UTC). The Fastly puzzle stops the scrape on GitHub runners, so the scrape runs only on the Mac.

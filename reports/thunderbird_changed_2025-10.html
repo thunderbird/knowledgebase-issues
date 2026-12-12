@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thunderbird KB articles created or changed in 2025-10</title>
+<style>
+  body { font-family: Arial, sans-serif; }
+  table { border-collapse: collapse; }
+  th, td { border: 1px solid #999; padding: 4px 8px; text-align: left; }
+  th { background: #eee; }
+</style>
+</head>
+<body>
+<h1>Thunderbird KB articles created or changed in 2025-10</h1>
+<p>All editors. Approved revisions only. Times are Vancouver time.
+Significant means 20% or more of the words changed.
+A new article has no approved revision before the month.
+Click a column heading to sort the table.</p>
+<h2>Thunderbird Desktop</h2>
+<table>
+  <thead><tr><th>Date</th><th>Article</th><th>New</th><th>Percent changed</th><th>Words added</th><th>Words removed</th><th>Revisions</th><th>Editors</th><th>Significant</th></tr></thead>
+  <tbody>
+    <tr><td>2025-10-27</td><td><a href="https://support.mozilla.org/en-US/kb/thunderbird-and-exchange">Thunderbird and Microsoft protocols (Exchange and Graph)</a></td><td>no</td><td style="text-align:right">33</td><td style="text-align:right">333</td><td style="text-align:right">59</td><td style="text-align:right">6</td><td>Roland Tanglao, Wayne Mery</td><td>yes</td></tr>
+    <tr><td>2025-10-05</td><td><a href="https://support.mozilla.org/en-US/kb/moving-thunderbird-data-to-a-new-computer">Move Thunderbird data to a new computer</a></td><td>no</td><td style="text-align:right">3</td><td style="text-align:right">16</td><td style="text-align:right">47</td><td style="text-align:right">1</td><td>Ed</td><td>no</td></tr>
+    <tr><td>2025-10-14</td><td><a href="https://support.mozilla.org/en-US/kb/new-thunderbird-desktop">New in Thunderbird Desktop</a></td><td>no</td><td style="text-align:right">3</td><td style="text-align:right">69</td><td style="text-align:right">0</td><td style="text-align:right">1</td><td>Roland Tanglao</td><td>no</td></tr>
+    <tr><td>2025-10-23</td><td><a href="https://support.mozilla.org/en-US/kb/thunderbird-and-gmail">Thunderbird and Gmail</a></td><td>no</td><td style="text-align:right">1</td><td style="text-align:right">14</td><td style="text-align:right">0</td><td style="text-align:right">1</td><td>rsbrux</td><td>no</td></tr>
+  </tbody>
+</table>
+<p>4 articles: 0 new, 1 older with a significant change.</p>
+<h2>Thunderbird for Android</h2>
+<table>
+  <thead><tr><th>Date</th><th>Article</th><th>New</th><th>Percent changed</th><th>Words added</th><th>Words removed</th><th>Revisions</th><th>Editors</th><th>Significant</th></tr></thead>
+  <tbody>
+    <tr><td>2025-10-24</td><td><a href="https://support.mozilla.org/en-US/kb/stop-screen-brightness-dimming-thunderbird-android">Stop screen brightness from dimming in Thunderbird for Android</a></td><td>yes</td><td style="text-align:right">100</td><td style="text-align:right">551</td><td style="text-align:right">0</td><td style="text-align:right">8</td><td>Roland Tanglao</td><td>yes</td></tr>
+    <tr><td>2025-10-28</td><td><a href="https://support.mozilla.org/en-US/kb/new-thunderbird-android">New in Thunderbird for Android</a></td><td>no</td><td style="text-align:right">13</td><td style="text-align:right">79</td><td style="text-align:right">5</td><td style="text-align:right">2</td><td>Roland Tanglao, Wayne Mery</td><td>no</td></tr>
+    <tr><td>2025-10-23</td><td><a href="https://support.mozilla.org/en-US/kb/configure-push-email-thunderbird-android">Configure push email for Thunderbird for Android</a></td><td>no</td><td style="text-align:right">1</td><td style="text-align:right">18</td><td style="text-align:right">0</td><td style="text-align:right">1</td><td>Roland Tanglao</td><td>no</td></tr>
+  </tbody>
+</table>
+<p>3 articles: 1 new, 0 older with a significant change.</p>
+<script>
+// Click a column heading to sort the table. Google Docs does not keep this.
+document.querySelectorAll('th').forEach(th => {
+  const col = th.cellIndex;
+  th.style.cursor = 'pointer';
+  th.addEventListener('click', () => {
+    const body = th.closest('table').tBodies[0];
+    const asc = th.dataset.asc !== 'true';
+    th.dataset.asc = asc;
+    [...body.rows]
+      .sort((a, b) => {
+        const x = a.cells[col].innerText, y = b.cells[col].innerText;
+        const nx = parseFloat(x), ny = parseFloat(y);
+        const c = (!isNaN(nx) && !isNaN(ny) && /^[\d.]+$/.test(x + y)) ? nx - ny : x.localeCompare(y);
+        return c * (asc ? 1 : -1);
+      })
+      .forEach(r => body.appendChild(r));
+  });
+});
+</script>
+</body>
+</html>
