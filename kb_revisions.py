@@ -796,14 +796,18 @@ ORDER_BY = {"article_products": "locale, article_slug", "list_articles": "locale
 SKIP_COLUMNS = ("content_html",)
 # The export writes the rows of this table to one file for each locale.
 SPLIT_TABLE = "article_revisions"
+# The slim file for Datasette Lite also has NULL in these large columns.
+SLIM_SKIP = SKIP_COLUMNS + ("source", "info_json")
 
 
 def insert_lines(db: sqlite3.Connection, table: str, where: str = "",
-                 params: tuple = ()) -> list[str]:
-    """Return one INSERT statement for each row of a table, in key order."""
+                 params: tuple = (), skip: tuple = SKIP_COLUMNS) -> list[str]:
+    """Return one INSERT statement for each row of a table, in key order.
+
+    The columns in skip get NULL.
+    """
     cols = [r[1] for r in db.execute(f"PRAGMA table_info({table})")]
-    values = " || ',' || ".join("'NULL'" if c in SKIP_COLUMNS else f"quote({c})"
-                                for c in cols)
+    values = " || ',' || ".join("'NULL'" if c in skip else f"quote({c})" for c in cols)
     query = (f"SELECT 'INSERT INTO {table} ({', '.join(cols)}) VALUES (' || {values} "
              f"|| ');' FROM {table} {where} ORDER BY {ORDER_BY.get(table, cols[0])}")
     return [line for (line,) in db.execute(query, params)]
@@ -848,6 +852,19 @@ def export(args: argparse.Namespace) -> None:
             f.write("COMMIT;\n")
         print(f"{SPLIT_TABLE} {locale}: {len(lines)} rows, wrote {path} "
               f"({path.stat().st_size / 1048576:.1f} MB).", file=sys.stderr)
+
+    # The slim file has all tables and all locales, without the article text.
+    slim = Path(args.slim)
+    with slim.open("w", encoding="utf-8", newline="\n") as f:
+        f.write("-- Made by: uv run kb_revisions.py export\n")
+        f.write("-- For Datasette Lite. The columns source, content_html, and info_json "
+                "are NULL. The full data is in kb_revisions.sql and data/.\n")
+        f.write("BEGIN TRANSACTION;\n")
+        f.write(SCHEMA.strip() + "\n")
+        for table in TABLES:
+            f.writelines(line + "\n" for line in insert_lines(db, table, skip=SLIM_SKIP))
+        f.write("COMMIT;\n")
+    print(f"Wrote {slim} ({slim.stat().st_size / 1048576:.1f} MB).", file=sys.stderr)
 
 
 def import_sql(args: argparse.Namespace) -> None:
@@ -964,6 +981,8 @@ def main() -> None:
 
     e = sub.add_parser("export", help="write the database as SQL text for Git")
     e.add_argument("--sql", default="kb_revisions.sql", help="SQL file (default: %(default)s)")
+    e.add_argument("--slim", default="kb_revisions_slim.sql",
+                   help="slim SQL file for Datasette Lite (default: %(default)s)")
     e.add_argument("--data-dir", default="data",
                    help="folder for the files of article_revisions (default: %(default)s)")
     e.set_defaults(func=export)

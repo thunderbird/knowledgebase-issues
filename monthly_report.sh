@@ -4,7 +4,7 @@
 # launchd/org.thunderbird.kb-monthly-report.plist.
 #
 # The script does not commit or push. Check the report, then commit
-# kb_revisions.sql, data/, and reports/ yourself.
+# kb_revisions.sql, kb_revisions_slim.sql, data/, and reports/ yourself.
 
 set -e
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"

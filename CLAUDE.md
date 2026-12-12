@@ -17,7 +17,7 @@ uv run kb_revisions.py scrape --headed                 # later runs, new revisio
 uv run kb_revisions.py report --approved-since 2026-06-01
 ```
 
-`--user` and `--locale` select the revisions list. The defaults are `rtanglao` and `en-US`. Git ignores the database `kb_revisions.sqlite` and the browser profile `.kb_revisions_browser/`. Git has a text copy of the database: `kb_revisions.sql` (the schema and the small tables) and `data/article_revisions_<locale>.sql` (one file for each locale, because GitHub refuses files over 100 MB, issue #288). The copy has `NULL` in the column `content_html`, because no report reads it. After a `scrape`, `history`, or `month` run, run `uv run kb_revisions.py export` and commit `kb_revisions.sql` and `data/`. To make the database from a fresh clone, run `uv run kb_revisions.py import`.
+`--user` and `--locale` select the revisions list. The defaults are `rtanglao` and `en-US`. Git ignores the database `kb_revisions.sqlite` and the browser profile `.kb_revisions_browser/`. Git has a text copy of the database: `kb_revisions.sql` (the schema and the small tables) and `data/article_revisions_<locale>.sql` (one file for each locale, because GitHub refuses files over 100 MB, issue #288). The copy has `NULL` in the column `content_html`, because no report reads it. `export` also writes `kb_revisions_slim.sql` for Datasette Lite (all tables and locales, with `NULL` in `source`, `content_html`, and `info_json`). After a `scrape`, `history`, or `month` run, run `uv run kb_revisions.py export` and commit `kb_revisions.sql`, `kb_revisions_slim.sql`, and `data/`. To make the database from a fresh clone, run `uv run kb_revisions.py import`.
 
 SUMO shows a Fastly puzzle to the Playwright browser. The script cannot solve it, so the user solves it in the `--headed` window. The script waits `--challenge-timeout` seconds (default 300) on the first page. The saved profile keeps the clearance between runs. Do not add code that hides automation from Fastly.
 
@@ -64,7 +64,7 @@ The filtered reports use `--exclude-created` (`none`, `all`, `since`, or `since-
 
 ## Datasette
 
-The README tells you how to browse the database with Datasette Lite (`https://lite.datasette.io/?sql=<raw URL of kb_revisions.sql>`) and with `uv run --with datasette datasette kb_revisions.sqlite`. GitHub serves the raw file with `access-control-allow-origin: *`, so Datasette Lite can load it.
+The README tells you how to browse the database with Datasette Lite (`https://lite.datasette.io/?sql=<raw URL of kb_revisions_slim.sql>`) and with `uv run --with datasette datasette kb_revisions.sqlite`. GitHub serves the raw file with `access-control-allow-origin: *`, so Datasette Lite can load it.
 
 ## kb_monthly_report.py
 
