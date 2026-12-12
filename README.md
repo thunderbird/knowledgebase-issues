@@ -45,7 +45,7 @@ The Markdown versions of these reports are in the [reports folder](https://githu
 
 ## Browse the KB revisions database with Datasette
 
-`kb_revisions.sql` is a text copy of the database that `kb_revisions.py` makes. You can browse it with [Datasette](https://datasette.io/), in the cloud or on your computer.
+`kb_revisions.sql` and the files in `data/` are a text copy of the database that `kb_revisions.py` makes. `kb_revisions.sql` has the schema and the small tables. `data/article_revisions_<locale>.sql` has the revisions of each locale, without the column `content_html`. You can browse it with [Datasette](https://datasette.io/), in the cloud or on your computer.
 
 ### In the cloud (Datasette Lite)
 
@@ -53,7 +53,7 @@ Open this link in a browser:
 
 https://lite.datasette.io/?sql=https://raw.githubusercontent.com/thunderbird/knowledgebase-issues/main/kb_revisions.sql
 
-Datasette Lite runs in your browser. You do not install anything. The link loads the latest `kb_revisions.sql` from `main`. The file is about 70 MB, so the first page can take some time. Changes that you make stay in your browser tab.
+Datasette Lite runs in your browser. You do not install anything. The link loads the latest `kb_revisions.sql` from `main`. It has only the small tables (the revisions of rtanglao, the products, and the list of articles), not the revisions of all editors. To see all revisions, use the command line below. Changes that you make stay in your browser tab.
 
 ### From the command line
 
