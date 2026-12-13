@@ -1,6 +1,6 @@
 # Approved edits of Thunderbird KB articles since 2026-01-01
 
-All editors, en-US. Times are Vancouver time. Approved revisions only. 79 edits.
+All editors, de. Times are Vancouver time. Approved revisions only. 79 edits.
 
 | Date | Product | Article | Editor | Approved by | Comment |
 | --- | --- | --- | --- | --- | --- |

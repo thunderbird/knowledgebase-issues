@@ -1,0 +1,107 @@
+date,product,article,editor,revision_id,approved_by,approved_date,comment,revision_url
+2026-01-05,Thunderbird Desktop,Thunderbird-prestaties profileren,Mark Heijl,317570,Fjoerfoks,2026-01-06,update,https://support.mozilla.org/nl/kb/thunderbird-prestaties-profileren/revision/317570
+2026-01-06,Thunderbird Desktop,Thunderbird-prestaties profileren,Fjoerfoks,317624,Fjoerfoks,2026-01-06,diagnosticeert,https://support.mozilla.org/nl/kb/thunderbird-prestaties-profileren/revision/317624
+2026-01-19,Thunderbird Desktop,Veelgestelde vragen over Thunderbird 115 Supernova,Mark Heijl,318588,Fjoerfoks,2026-01-21,update,https://support.mozilla.org/nl/kb/veelgestelde-vragen-thunderbird-115-supernova/revision/318588
+2026-01-20,Thunderbird Desktop,Veelgestelde vragen over Thunderbird 128 Nebula,Mark Heijl,318603,Fjoerfoks,2026-01-21,Vertaald.,https://support.mozilla.org/nl/kb/thunderbird-128-nebula-faq/revision/318603
+2026-01-21,Thunderbird Desktop,Veelgestelde vragen over Thunderbird 128 Nebula,Fjoerfoks,318695,Fjoerfoks,2026-01-21,typo's,https://support.mozilla.org/nl/kb/thunderbird-128-nebula-faq/revision/318695
+2026-01-29,Thunderbird Desktop,Van start met het hoofdvenster van Thunderbird,Mark Heijl,319077,markh2,2026-01-29,Berichtvenster -> Berichtpaneel,https://support.mozilla.org/nl/kb/van-start-met-het-hoofdvenster-van-thunderbird/revision/319077
+2026-02-23,Thunderbird for Android,Push e-mail voor Thunderbird voor Android configureren,Mark Heijl,320438,Mad_Maks,2026-02-23,update,https://support.mozilla.org/nl/kb/push-e-mail-thunderbird-android-configureren/revision/320438
+2026-03-01,Thunderbird Desktop,Lightning gebruiken met Google Agenda,Mark Heijl,320993,markh2,2026-03-01,Diverse aanpassingen,https://support.mozilla.org/nl/kb/lightning-gebruiken-met-google-agenda/revision/320993
+2026-03-02,Thunderbird Desktop,Lightning gebruiken met Google Agenda,Mark Heijl,321012,markh2,2026-03-02,"update, titel Google-artikel aangepast",https://support.mozilla.org/nl/kb/lightning-gebruiken-met-google-agenda/revision/321012
+2026-03-05,Thunderbird Desktop,Thunderbird en Yahoo,Mark Heijl,321345,Fjoerfoks,2026-03-05,"update, grotendeels herschreven",https://support.mozilla.org/nl/kb/thunderbird-en-yahoo/revision/321345
+2026-03-05,Thunderbird Desktop,Thunderbird en Yahoo,Fjoerfoks,321347,Fjoerfoks,2026-03-05,typo,https://support.mozilla.org/nl/kb/thunderbird-en-yahoo/revision/321347
+2026-03-17,Thunderbird Desktop,Van start met Thunderbird,Mark Heijl,322007,Mad_Maks,2026-03-17,update,https://support.mozilla.org/nl/kb/van-start-thunderbird/revision/322007
+2026-03-18,Thunderbird Desktop,Van start met Thunderbird,Mark Heijl,322141,markh2,2026-03-18,"update, bijna alles was al OK",https://support.mozilla.org/nl/kb/van-start-thunderbird/revision/322141
+2026-03-23,Thunderbird Desktop,FAQ - IMAP naar POP wijzigen,Mark Heijl,322718,Mad_Maks,2026-03-24,update,https://support.mozilla.org/nl/kb/faq-imap-naar-pop-wijzigen/revision/322718
+2026-03-31,Thunderbird Desktop,Kanaalkeuzes voor Thunderbird Snap en Flatpak,Mark Heijl,324072,Fjoerfoks,2026-04-01,Vertaald.,https://support.mozilla.org/nl/kb/kanaalkeuzes-thunderbird-snap-flatpak/revision/324072
+2026-04-01,Thunderbird Desktop,Kanaalkeuzes voor Thunderbird Snap en Flatpak,Mark Heijl,324235,markh2,2026-04-01,alles al in orde,https://support.mozilla.org/nl/kb/kanaalkeuzes-thunderbird-snap-flatpak/revision/324235
+2026-04-07,Thunderbird Desktop,Instant messaging en chat,Mark Heijl,325104,Fjoerfoks,2026-04-08,update,https://support.mozilla.org/nl/kb/instant-messaging-en-chat/revision/325104
+2026-04-08,Thunderbird Desktop,Keyboard Shortcuts TB,Mark Heijl,325231,Fjoerfoks,2026-04-08,update,https://support.mozilla.org/nl/kb/sneltoetsen-thunderbird/revision/325231
+2026-04-28,Thunderbird Desktop,Kanaalkeuzes voor Thunderbird Snap en Flatpak,Mark Heijl,327233,Fjoerfoks,2026-04-30,update,https://support.mozilla.org/nl/kb/kanaalkeuzes-thunderbird-snap-flatpak/revision/327233
+2026-04-30,Thunderbird Desktop,Kanaalkeuzes voor Thunderbird Snap en Flatpak,Fjoerfoks,327309,Fjoerfoks,2026-04-30,typo's,https://support.mozilla.org/nl/kb/kanaalkeuzes-thunderbird-snap-flatpak/revision/327309
+2026-05-01,Thunderbird Desktop,Thunderbird-prestaties profileren,Mark Heijl,327436,Fjoerfoks,2026-05-01,update,https://support.mozilla.org/nl/kb/thunderbird-prestaties-profileren/revision/327436
+2026-05-28,Thunderbird Desktop,Thunderbird installeren in Linux,Mark Heijl,329734,Fjoerfoks,2026-05-29,update,https://support.mozilla.org/nl/kb/thunderbird-installeren-linux/revision/329734
+2026-06-05,Thunderbird Desktop,Kanaalkeuzes voor Thunderbird Snap en Flatpak,Mark Heijl,330609,Fjoerfoks,2026-06-11,update,https://support.mozilla.org/nl/kb/kanaalkeuzes-thunderbird-snap-flatpak/revision/330609
+2026-06-09,Thunderbird Desktop,Thunderbird installeren in Linux,Mark Heijl,331063,Fjoerfoks,2026-06-11,update,https://support.mozilla.org/nl/kb/thunderbird-installeren-linux/revision/331063
+2026-06-16,Thunderbird Desktop,Filelink voor grote bijlagen,Mark Heijl,333666,Fjoerfoks,2026-06-17,update,https://support.mozilla.org/nl/kb/filelink-grote-bijlagen/revision/333666
+2026-06-16,Thunderbird Desktop,Scams voor technische ondersteuning van Mozilla vermijden en rapporteren,Mark Heijl,333668,Fjoerfoks,2026-06-17,update,https://support.mozilla.org/nl/kb/scams-mozilla-tech-support-vermijden-rapporteren/revision/333668
+2026-06-23,Thunderbird Desktop,Wat is de Mozilla Maintenance Service?,Fjoerfoks,335449,Fjoerfoks,2026-06-23,Update.,https://support.mozilla.org/nl/kb/wat-mozilla-maintenance-service/revision/335449
+2026-06-26,Thunderbird Desktop,Het niet-starten van Thunderbird op macOS vanwege Rosetta oplossen,SuMo Bot,336591,Fjoerfoks,2026-06-29,,https://support.mozilla.org/nl/kb/thunderbird-rosetta-macos/revision/336591
+2026-06-26,Thunderbird Desktop,Thunderbird installeren in Linux,SuMo Bot,336617,markh2,2026-06-28,,https://support.mozilla.org/nl/kb/thunderbird-installeren-linux/revision/336617
+2026-06-28,Thunderbird Desktop,Forumantwoord - Problemen met Thunderbird oplossen via de Veilige modus,SuMo Bot,336991,Fjoerfoks,2026-06-29,,https://support.mozilla.org/nl/kb/forumantwoord-problemen-thunderbird-veilige-modus/revision/336991
+2026-06-28,Thunderbird Desktop,Kanaalkeuzes voor Thunderbird Snap en Flatpak,SuMo Bot,337046,markh2,2026-06-28,,https://support.mozilla.org/nl/kb/kanaalkeuzes-thunderbird-snap-flatpak/revision/337046
+2026-06-29,Thunderbird Desktop,Forumantwoord - Schone herinstallatie (Thunderbird),Fjoerfoks,337344,Fjoerfoks,2026-06-29,SumoBot-voorstel verbeterd.,https://support.mozilla.org/nl/kb/forumantwoord-schone-herinstallatie-thunderbird/revision/337344
+2026-07-16,Thunderbird Desktop and Thunderbird for Android,Instellingen en gegevens importeren in Thunderbird voor Android,Mark Heijl,340654,markh2,2026-07-16,correcties,https://support.mozilla.org/nl/kb/thunderbird-android-importeren/revision/340654
+2026-07-21,Thunderbird Desktop,Microsoft OAuth-authenticatie en Thunderbird in 2024,Mark Heijl,342166,markh2,2026-07-21,correcties,https://support.mozilla.org/nl/kb/microsoft-oauth-authenticatie-en-thunderbird-202/revision/342166
+2026-07-21,Thunderbird Desktop,OAuth2 voor Thunderbird,Mark Heijl,341781,markh2,2026-07-21,correcties,https://support.mozilla.org/nl/kb/tb-oauth/revision/341781
+2026-07-22,Thunderbird Desktop,Microsoft OAuth-authenticatie en Thunderbird in 2024,Mark Heijl,342378,markh2,2026-07-22,correctie,https://support.mozilla.org/nl/kb/microsoft-oauth-authenticatie-en-thunderbird-202/revision/342378
+2026-07-29,Thunderbird Desktop,Nieuw in Thunderbird Desktop,SuMo Bot,343612,SumoBot,2026-08-05,Automatically approved because it was not reviewed within 7 days.,https://support.mozilla.org/nl/kb/nieuw-thunderbird-desktop/revision/343612
+2026-08-05,Thunderbird Desktop,Thunderbird Beta,SuMo Bot,345362,Fjoerfoks,2026-08-06,,https://support.mozilla.org/nl/kb/thunderbird-beta/revision/345362
+2026-08-10,Thunderbird Desktop,Nieuw in Thunderbird Desktop,Mark Heijl,346260,markh2,2026-08-10,correcties,https://support.mozilla.org/nl/kb/nieuw-thunderbird-desktop/revision/346260
+2026-08-10,Thunderbird Desktop,Uw Thunderbird-wachtwoorden beschermen met een hoofdwachtwoord,Mark Heijl,346245,markh2,2026-08-10,correcties,https://support.mozilla.org/nl/kb/thunderbird-wachtwoorden-beschermen-hoofdwachtwoord/revision/346245
+2026-08-15,Thunderbird Desktop,Thunderbird-gegevens naar een nieuwe computer verplaatsen,SuMo Bot,347475,markh2,2026-08-16,,https://support.mozilla.org/nl/kb/thunderbird-gegevens-naar-een-nieuwe-computer-verplaatsen/revision/347475
+2026-08-17,Thunderbird Desktop,Hoe maak ik een schermafbeelding van mijn probleem?,Mark Heijl,347639,markh2,2026-08-17,correcties,https://support.mozilla.org/nl/kb/hoe-maak-ik-schermafbeelding-mijn-probleem/revision/347639
+2026-08-17,Thunderbird Desktop,Hoe maak ik een schermafbeelding van mijn probleem?,Mark Heijl,347804,markh2,2026-08-17,correcties,https://support.mozilla.org/nl/kb/hoe-maak-ik-schermafbeelding-mijn-probleem/revision/347804
+2026-08-19,Thunderbird Desktop,Hoe maak ik een schermafbeelding van mijn probleem?,Mark Heijl,348165,markh2,2026-08-19,correcties,https://support.mozilla.org/nl/kb/hoe-maak-ik-schermafbeelding-mijn-probleem/revision/348165
+2026-08-20,Thunderbird Desktop,Thunderbird Beta,Mark Heijl,348341,markh2,2026-08-20,correctie,https://support.mozilla.org/nl/kb/thunderbird-beta/revision/348341
+2026-08-20,Thunderbird Desktop,Thunderbird Beta,Mark Heijl,348343,markh2,2026-08-20,en-US wel nodig,https://support.mozilla.org/nl/kb/thunderbird-beta/revision/348343
+2026-08-20,Thunderbird for Android,Thundermail en Thunderbird voor Android,Mark Heijl,348345,markh2,2026-08-20,correcties,https://support.mozilla.org/nl/kb/thundermail-en-thunderbird-android/revision/348345
+2026-08-20,Thunderbird for Android,Van start met Thunderbird voor Android,Mark Heijl,348344,markh2,2026-08-20,Vertaald.,https://support.mozilla.org/nl/kb/van-start-thunderbird-android/revision/348344
+2026-08-22,Thunderbird for Android,Thundermail en Thunderbird voor Android,Fjoerfoks,348512,Fjoerfoks,2026-08-22,SumoBot-voorstel verbeterd.,https://support.mozilla.org/nl/kb/thundermail-en-thunderbird-android/revision/348512
+2026-08-25,Thunderbird Desktop and Thunderbird for Android,Thunderbird-versieopmerkingen – Nieuw en bekende problemen,SuMo Bot,348698,markh2,2026-08-25,,https://support.mozilla.org/nl/kb/thunderbird-versieopmerkingen-nieuw-problemen/revision/348698
+2026-08-26,Thunderbird Desktop,Thunderbird installeren in Linux,Mark Heijl,348835,markh2,2026-08-26,correcties,https://support.mozilla.org/nl/kb/thunderbird-installeren-linux/revision/348835
+2026-08-27,Thunderbird Desktop,Wat is de Mozilla Maintenance Service?,Mark Heijl,348929,markh2,2026-08-27,correcties,https://support.mozilla.org/nl/kb/wat-mozilla-maintenance-service/revision/348929
+2026-09-02,Thunderbird Desktop,Thunderbird voor Desktop en Thundermail,Mark Heijl,350448,markh2,2026-09-02,correcties,https://support.mozilla.org/nl/kb/thunderbird-desktop-and-thundermail/revision/350448
+2026-09-03,Thunderbird Desktop,Accounthub voor Thunderbird-desktop,Mark Heijl,350697,markh2,2026-09-03,correcties,https://support.mozilla.org/nl/kb/account-hub-thunderbird-desktop/revision/350697
+2026-09-04,Thunderbird Desktop,Accounthub voor Thunderbird-desktop,SuMo Bot,350725,markh2,2026-09-04,,https://support.mozilla.org/nl/kb/account-hub-thunderbird-desktop/revision/350725
+2026-09-06,Thunderbird Desktop,Thunderbird voor Desktop en Thundermail,Mark Heijl,351436,markh2,2026-09-06,correctie,https://support.mozilla.org/nl/kb/thunderbird-desktop-and-thundermail/revision/351436
+2026-09-19,Thunderbird Desktop,Mappen comprimeren,SuMo Bot,354027,Fjoerfoks,2026-09-20,,https://support.mozilla.org/nl/kb/mappen-comprimeren/revision/354027
+2026-09-23,Thunderbird Desktop,Hoe maak ik een schermafbeelding van mijn probleem?,SuMo Bot,354874,markh2,2026-09-23,,https://support.mozilla.org/nl/kb/hoe-maak-ik-schermafbeelding-mijn-probleem/revision/354874
+2026-09-24,Thunderbird Desktop,Mailinglijsten aanmaken en gebruiken,Mark Heijl,355438,markh2,2026-09-24,correcties,https://support.mozilla.org/nl/kb/mailinglijsten-aanmaken-gebruiken/revision/355438
+2026-09-27,Thunderbird Desktop,Thunderbird en Exchange,Mark Heijl,356122,markh2,2026-09-27,correcties,https://support.mozilla.org/nl/kb/thunderbird-en-exchange/revision/356122
+2026-09-28,Thunderbird Desktop,Mailinglijsten aanmaken en gebruiken,Mark Heijl,356207,markh2,2026-09-28,correcties,https://support.mozilla.org/nl/kb/mailinglijsten-aanmaken-gebruiken/revision/356207
+2026-09-28,Thunderbird Desktop,Migratie van Microsoft EWS naar Graph oktober 2026,Mark Heijl,356691,markh2,2026-09-28,correcties,https://support.mozilla.org/nl/kb/microsoft-ews-graph-migration/revision/356691
+2026-09-28,Thunderbird Desktop,Thunderbird en Exchange,SuMo Bot,356663,markh2,2026-09-28,,https://support.mozilla.org/nl/kb/thunderbird-en-exchange/revision/356663
+2026-09-29,Thunderbird Desktop,Migratie van Microsoft EWS naar Graph oktober 2026,SuMo Bot,356914,markh2,2026-09-30,,https://support.mozilla.org/nl/kb/microsoft-ews-graph-migration/revision/356914
+2026-09-29,Thunderbird Desktop,Nieuw in Thunderbird Desktop,SuMo Bot,356864,markh2,2026-09-30,,https://support.mozilla.org/nl/kb/nieuw-thunderbird-desktop/revision/356864
+2026-09-29,Thunderbird for Android,Thundermail en Thunderbird voor Android,SuMo Bot,356734,markh2,2026-09-29,,https://support.mozilla.org/nl/kb/thundermail-en-thunderbird-android/revision/356734
+2026-09-30,Thunderbird Desktop,Thunderbird en Exchange,Mark Heijl,357199,markh2,2026-09-30,correcties,https://support.mozilla.org/nl/kb/thunderbird-en-exchange/revision/357199
+2026-09-30,Thunderbird Desktop,Thunderbird en Exchange,SuMo Bot,357214,markh2,2026-09-30,,https://support.mozilla.org/nl/kb/thunderbird-en-exchange/revision/357214
+2026-10-04,Thunderbird Desktop,Uw POP-e-mailaccounts bundelen met een globaal Postvak IN,Mark Heijl,359082,markh2,2026-10-04,correctie,https://support.mozilla.org/nl/kb/uw-pop-e-mailaccounts-bundelen-globaal-postvak-in/revision/359082
+2026-10-05,Thunderbird Desktop,Migratie van Microsoft EWS naar Graph oktober 2026,SuMo Bot,359113,Fjoerfoks,2026-10-05,,https://support.mozilla.org/nl/kb/microsoft-ews-graph-migration/revision/359113
+2026-10-14,Thunderbird Desktop,Sluiten naar systeembalk vanaf versie 154,Mark Heijl,364908,markh2,2026-10-14,correcties,https://support.mozilla.org/nl/kb/sluiten-systeembalk-vanaf-154/revision/364908
+2026-10-17,Thunderbird Desktop and Thunderbird for Android,Instellingen en gegevens importeren in Thunderbird voor Android,SuMo Bot,365450,SumoBot,2026-10-24,Automatically approved because it was not reviewed within 7 days.,https://support.mozilla.org/nl/kb/thunderbird-android-importeren/revision/365450
+2026-10-17,Thunderbird Desktop,"Thunderbird en Microsoft-e-mail (Office365, Hotmail, outlook.com, enz.)",SuMo Bot,365413,SumoBot,2026-10-24,Automatically approved because it was not reviewed within 7 days.,https://support.mozilla.org/nl/kb/thunderbird-en-hotmail/revision/365413
+2026-10-27,Thunderbird Desktop and Thunderbird for Android,Instellingen en gegevens importeren in Thunderbird voor Android,Mark Heijl,366763,markh2,2026-10-27,correcties,https://support.mozilla.org/nl/kb/thunderbird-android-importeren/revision/366763
+2026-10-27,Thunderbird Desktop,"Thunderbird en Microsoft-e-mail (Office365, Hotmail, outlook.com, enz.)",Mark Heijl,366761,markh2,2026-10-27,correcties,https://support.mozilla.org/nl/kb/thunderbird-en-hotmail/revision/366761
+2026-10-27,Thunderbird Desktop,Thunderbird en Yahoo,Mark Heijl,366764,markh2,2026-10-27,correctie,https://support.mozilla.org/nl/kb/thunderbird-en-yahoo/revision/366764
+2026-10-28,Thunderbird Desktop,Aangepaste OAuth voor eindgebruikers,Mark Heijl,366993,markh2,2026-10-28,correcties,https://support.mozilla.org/nl/kb/aangepaste-oauth-eindgebruikers/revision/366993
+2026-10-28,Thunderbird Desktop,Aangepaste OAuth voor geavanceerde gebruikers,Mark Heijl,366995,markh2,2026-10-28,correcties,https://support.mozilla.org/nl/kb/aangepaste-oauth-geavanceerde-gebruikers/revision/366995
+2026-10-28,Thunderbird Desktop,Aangepaste OAuth voor Thunderbird,Mark Heijl,366991,markh2,2026-10-28,correcties,https://support.mozilla.org/nl/kb/tb-aangepaste-oauth/revision/366991
+2026-10-28,Thunderbird Desktop,Conversaties negeren,SuMo Bot,367119,markh2,2026-10-28,,https://support.mozilla.org/nl/kb/conversaties-negeren/revision/367119
+2026-10-28,Thunderbird for Android,Nieuw in Thunderbird voor Android,Mark Heijl,366997,markh2,2026-10-28,correcties,https://support.mozilla.org/nl/kb/nieuw-thunderbird-android/revision/366997
+2026-10-29,Thunderbird Desktop,Aangepaste OAuth voor Thunderbird,SuMo Bot,367214,markh2,2026-10-29,,https://support.mozilla.org/nl/kb/tb-aangepaste-oauth/revision/367214
+2026-10-29,Thunderbird Desktop,Nieuwe e-mailmeldingen in Thunderbird,SuMo Bot,367183,markh2,2026-10-29,,https://support.mozilla.org/nl/kb/nieuwe-e-mailmeldingen-thunderbird/revision/367183
+2026-10-31,Thunderbird Desktop,Thunderbird Daily,SuMo Bot,367545,markh2,2026-11-02,,https://support.mozilla.org/nl/kb/thunderbird-daily/revision/367545
+2026-11-02,Thunderbird Desktop and Thunderbird for Android,Aan de slag met Thunderbird Pro,Mark Heijl,367791,markh2,2026-11-02,correcties,https://support.mozilla.org/nl/kb/getting-started-thunderbird-pro/revision/367791
+2026-11-02,Thunderbird Desktop,Een Thunderbird-kanaal kiezen,Mark Heijl,367587,markh2,2026-11-02,correcties,https://support.mozilla.org/nl/kb/een-thundebird-kanaal-kiezen/revision/367587
+2026-11-02,Thunderbird Desktop,Filelink voor grote bijlagen,Mark Heijl,367585,markh2,2026-11-02,correcties,https://support.mozilla.org/nl/kb/filelink-grote-bijlagen/revision/367585
+2026-11-02,Thunderbird Desktop,Specifiek profiel per Thunderbird-installatie,Mark Heijl,367590,markh2,2026-11-02,correcties,https://support.mozilla.org/nl/kb/specifiek-profiel-thunderbird-installatie/revision/367590
+2026-11-02,Thunderbird Desktop,Thunderbird Beta,SuMo Bot,367749,markh2,2026-11-03,,https://support.mozilla.org/nl/kb/thunderbird-beta/revision/367749
+2026-11-02,Thunderbird Desktop,Thunderbird Release,Mark Heijl,367589,markh2,2026-11-02,correctie,https://support.mozilla.org/nl/kb/thunderbird-release/revision/367589
+2026-11-03,Thunderbird Desktop,Configuratie-editor,Mark Heijl,367815,markh2,2026-11-03,correcties,https://support.mozilla.org/nl/kb/configuratie-editor/revision/367815
+2026-11-03,Thunderbird Desktop,Nieuw in Thunderbird Desktop,Mark Heijl,367848,markh2,2026-11-03,correcties,https://support.mozilla.org/nl/kb/nieuw-thunderbird-desktop/revision/367848
+2026-11-03,Thunderbird for Android,Nieuw in Thunderbird voor Android,SuMo Bot,367900,markh2,2026-11-04,,https://support.mozilla.org/nl/kb/nieuw-thunderbird-android/revision/367900
+2026-11-03,Thunderbird Desktop,Ontdekken welke versie van Thunderbird u gebruikt,Mark Heijl,367814,markh2,2026-11-03,correctie,https://support.mozilla.org/nl/kb/zien-welke-versie-thunderbird-u-gebruikt/revision/367814
+2026-11-04,Thunderbird Desktop,Mappen comprimeren – mogelijke complicaties,Mark Heijl,367907,markh2,2026-11-04,correcties,https://support.mozilla.org/nl/kb/mappen-comprimeren-mogelijke-complicaties/revision/367907
+2026-11-06,Thunderbird Desktop,Migratie van Microsoft EWS naar Graph oktober 2026,SuMo Bot,368106,Fjoerfoks,2026-11-08,,https://support.mozilla.org/nl/kb/microsoft-ews-graph-migration/revision/368106
+2026-11-10,Thunderbird Desktop,In-app-notificaties,Mark Heijl,369006,markh2,2026-11-10,correcties,https://support.mozilla.org/nl/kb/notifications-thunderbird/revision/369006
+2026-11-12,Thunderbird Desktop,"Thunderbird en Microsoft-e-mail (Office365, Hotmail, outlook.com, enz.)",Mark Heijl,371751,markh2,2026-11-12,correcties,https://support.mozilla.org/nl/kb/thunderbird-en-hotmail/revision/371751
+2026-11-20,Thunderbird Desktop,Handmatige accountconfiguratie,SuMo Bot,378037,markh2,2026-11-23,,https://support.mozilla.org/nl/kb/handmatige-accountconfiguratie/revision/378037
+2026-11-23,Thunderbird Desktop,Nieuw e-mailadres,Mark Heijl,380759,markh2,2026-11-23,correcties,https://support.mozilla.org/nl/kb/nieuw-e-mailadres/revision/380759
+2026-11-30,Thunderbird Desktop,Nieuw in Thunderbird Desktop,SuMo Bot,386880,markh2,2026-12-01,,https://support.mozilla.org/nl/kb/nieuw-thunderbird-desktop/revision/386880
+2026-12-01,Thunderbird Desktop,Een afzender blokkeren,Mark Heijl,387487,markh2,2026-12-01,correcties,https://support.mozilla.org/nl/kb/afzender-blokkeren/revision/387487
+2026-12-07,Thunderbird Desktop,Globaal zoeken,Mark Heijl,392377,markh2,2026-12-07,correcties,https://support.mozilla.org/nl/kb/globaal-zoeken/revision/392377
+2026-12-07,Thunderbird Desktop,Profielbeheerder – Thunderbird-profielen aanmaken en verwijderen,SuMo Bot,392227,markh2,2026-12-07,,https://support.mozilla.org/nl/kb/profielbeheerder-thunderbird-profielen-aanmaken-en/revision/392227
+2026-12-07,Thunderbird Desktop,Thunderbird-FAQ,Mark Heijl,392378,markh2,2026-12-07,typo in brontekst,https://support.mozilla.org/nl/kb/thunderbird-faq/revision/392378
+2026-12-08,Thunderbird Desktop,Globaal zoeken,Mark Heijl,393166,markh2,2026-12-08,correctie,https://support.mozilla.org/nl/kb/globaal-zoeken/revision/393166
