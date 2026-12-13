@@ -104,3 +104,11 @@ uv run kb_top_articles_last_edit.py <folder>/en_us_top_articles_<date>.json --to
 ```
 
 The monthly run is automatic in part. `monthly_report.sh` makes the report for the previous month and does not commit. A launchd job starts it at 08:05 on the 1st (install it with the commands in the README). The workflow `.github/workflows/monthly-kb-report-reminder.yml` opens a reminder issue with the commands at the same time (15:05 UTC). The Fastly puzzle stops the scrape on GitHub runners, so the scrape runs only on the Mac.
+
+## kb_volunteers.py
+
+`kb_volunteers.py` lists the volunteer contributors of the Thunderbird KB articles with their locales (issue #303). It has no dependencies. It reads the CSV files `reports/thunderbird_approved_edits_*.csv` of all locales (a file name without a locale is en-US) and counts the approved edits with a date from `--since` to `--until`. It skips SuMo Bot. For each other editor, it asks `[Y/n]` if the editor is a volunteer. Yes is the default, and N means an employee, whose edits the script ignores in all locales. It saves the answers in `volunteers.json`, so that it asks only about new editors. A new locale needs no change: make its CSV file with `kb_approved_edits.py` and run the script again.
+
+```
+uv run kb_volunteers.py --since 2026-01-01 --until 2026-12-31 --out reports/volunteers_2026.md
+```
