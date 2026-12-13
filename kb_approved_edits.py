@@ -77,11 +77,11 @@ def collect(db: sqlite3.Connection, locale: str, since: str) -> list[dict]:
     return rows
 
 
-def write_markdown(path: Path, rows: list[dict], since: str) -> None:
+def write_markdown(path: Path, rows: list[dict], since: str, locale: str) -> None:
     lines = [
         f"# Approved edits of Thunderbird KB articles since {since}",
         "",
-        "All editors, en-US. Times are Vancouver time. Approved revisions only. "
+        f"All editors, {locale}. Times are Vancouver time. Approved revisions only. "
         f"{len(rows)} edits.",
         "",
         "| Date | Product | Article | Editor | Approved by | Comment |",
@@ -114,7 +114,7 @@ def main() -> None:
         writer = csv.DictWriter(f, fieldnames=COLUMNS)
         writer.writeheader()
         writer.writerows(rows)
-    write_markdown(stem.with_suffix(".md"), rows, args.since)
+    write_markdown(stem.with_suffix(".md"), rows, args.since, args.locale)
     print(f"Wrote {stem}.csv and .md with {len(rows)} approved edits.", file=sys.stderr)
 
 
