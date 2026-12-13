@@ -30,7 +30,7 @@ VANCOUVER = ZoneInfo("America/Vancouver")
 PRODUCTS = {"Thunderbird": "Thunderbird Desktop",
             "Thunderbird for Android": "Thunderbird for Android"}
 COLUMNS = ["date", "product", "article", "editor", "revision_id",
-           "approved_by", "approved_date", "comment", "revision_url"]
+           "approved_by", "approved_date", "comment", "revision_url", "creator_url"]
 
 
 def vancouver_date(text: str | None) -> str:
@@ -72,6 +72,7 @@ def collect(db: sqlite3.Connection, locale: str, since: str) -> list[dict]:
                 "approved_date": vancouver_date(r["reviewed_date"]),
                 "comment": (r["comment"] or "").replace("\n", " ").strip(),
                 "revision_url": r["revision_url"] or "",
+                "creator_url": r["creator_url"] or "",
             })
     rows.sort(key=lambda x: (x["date"], x["article"].casefold(), x["revision_id"]))
     return rows

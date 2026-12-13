@@ -35,10 +35,21 @@ def locale_of(path: Path) -> str | None:
     return match.group(1) or "en-US"
 
 
-def read_edits(reports_dir: Path, since: str, until: str) -> tuple[dict[str, dict[str, int]], list[str]]:
+PROFILE_LOCALE = re.compile(r"^(https://support\.mozilla\.org)/[^/]+/user/")
+
+
+def profile_url(url: str) -> str:
+    """Give the profile link in en-US, because the CSV files keep the link of each locale."""
+    return PROFILE_LOCALE.sub(r"\1/en-US/user/", url)
+
+
+def read_edits(reports_dir: Path, since: str, until: str,
+               profiles: dict[str, str]) -> tuple[dict[str, dict[str, int]], list[str]]:
     """Return editor -> locale -> number of edits, and the locales that were read.
 
-    The same revision in two files of one locale counts one time.
+    The same revision in two files of one locale counts one time. The function
+    also fills `profiles` with editor -> SUMO profile link. An old CSV file
+    without the column creator_url gives no link.
     """
     edits: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     seen: set[tuple[str, str]] = set()
@@ -58,6 +69,8 @@ def read_edits(reports_dir: Path, since: str, until: str) -> tuple[dict[str, dic
                     continue
                 seen.add(key)
                 edits[row["editor"]][locale] += 1
+                if row.get("creator_url"):
+                    profiles.setdefault(row["editor"], profile_url(row["creator_url"]))
     return edits, sorted(locales)
 
 
@@ -90,12 +103,15 @@ def markdown_cell(text: str) -> str:
     return text.replace("|", "\\|")
 
 
-def build_table(volunteers: dict[str, dict[str, int]]) -> str:
+def build_table(volunteers: dict[str, dict[str, int]], profiles: dict[str, str]) -> str:
     rows = sorted(volunteers.items(), key=lambda item: (-sum(item[1].values()), item[0].casefold()))
     lines = ["| Contributor | Locales | Edits |", "| --- | --- | ---: |"]
     for editor, by_locale in rows:
         locales = ", ".join(sorted(by_locale))
-        lines.append(f"| {markdown_cell(editor)} | {locales} | {sum(by_locale.values())} |")
+        name = markdown_cell(editor)
+        if editor in profiles:
+            name = f"[{name}]({profiles[editor]})"
+        lines.append(f"| {name} | {locales} | {sum(by_locale.values())} |")
     return "\n".join(lines)
 
 
@@ -111,7 +127,8 @@ def main() -> None:
     parser.add_argument("--out", help="write the table to this file as well")
     args = parser.parse_args()
 
-    edits, locales = read_edits(Path(args.reports_dir), args.since, args.until)
+    profiles: dict[str, str] = {}
+    edits, locales = read_edits(Path(args.reports_dir), args.since, args.until, profiles)
     if not locales:
         sys.exit(f"No file thunderbird_approved_edits_*.csv in {args.reports_dir}.")
     answers_path = Path(args.answers)
@@ -127,7 +144,7 @@ def main() -> None:
         if answers[editor]:
             volunteers[editor] = dict(edits[editor])
 
-    table = build_table(volunteers)
+    table = build_table(volunteers, profiles)
     print(f"\nVolunteer contributors from {args.since} to {args.until}. "
           f"Locales read: {', '.join(locales)}.\n")
     print(table)
