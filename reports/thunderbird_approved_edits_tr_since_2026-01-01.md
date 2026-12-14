@@ -1,0 +1,25 @@
+# Approved edits of Thunderbird KB articles since 2026-01-01
+
+All editors, tr. Times are Vancouver time. Approved revisions only. 19 edits.
+
+| Date | Product | Article | Editor | Approved by | Comment |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-12 | Thunderbird Desktop | [Thunderbird ve Microsoft e-postası (Office365, Hotmail, outlook.com vb.)](https://support.mozilla.org/tr/kb/thunderbird-and-hotmail/revision/371610) | SuMo Bot | SumoBot | Automatically approved because it was not reviewed within 7 days. |
+| 2026-11-15 | Thunderbird for Android | [Thunderbird for Android'deki yenilikler](https://support.mozilla.org/tr/kb/new-thunderbird-android/revision/373984) | SuMo Bot | SumoBot | Automatically approved because it was not reviewed within 7 days. |
+| 2026-11-17 | Thunderbird Desktop | [Yapılandırma Düzenleyicisi](https://support.mozilla.org/tr/kb/config-editor/revision/376297) | SuMo Bot | SumoBot | Automatically approved because it was not reviewed within 7 days. |
+| 2026-11-18 | Thunderbird Desktop | [Masaüstü için Thunderbird’deki yenilikler](https://support.mozilla.org/tr/kb/new-thunderbird-desktop/revision/376481) | SuMo Bot | SumoBot | Automatically approved because it was not reviewed within 7 days. |
+| 2026-11-19 | Thunderbird Desktop | [İleti dizilerini yok sayma](https://support.mozilla.org/tr/kb/ignore-threads/revision/377872) | SuMo Bot | SumoBot | Automatically approved because it was not reviewed within 7 days. |
+| 2026-11-19 | Thunderbird Desktop | [Uygulama İçi Bildirimler](https://support.mozilla.org/tr/kb/notifications-thunderbird/revision/377663) | SuMo Bot | SumoBot | Automatically approved because it was not reviewed within 7 days. |
+| 2026-11-20 | Thunderbird Desktop | [Manuel Hesap Yapılandırması](https://support.mozilla.org/tr/kb/manual-account-configuration/revision/378034) | SuMo Bot | SumoBot | Automatically approved because it was not reviewed within 7 days. |
+| 2026-11-20 | Thunderbird Desktop | [Thunderbird için özel OAuth](https://support.mozilla.org/tr/kb/tb-custom-oauth/revision/379199) | SuMo Bot | SumoBot | Automatically approved because it was not reviewed within 7 days. |
+| 2026-11-22 | Thunderbird Desktop | [Büyük Dosya Ekleri için Filelink](https://support.mozilla.org/tr/kb/buyuk-dosya-ekleri-icin-filelink/revision/380435) | SuMo Bot | SumoBot | Automatically approved because it was not reviewed within 7 days. |
+| 2026-11-25 | Thunderbird Desktop | [Thunderbird Verilerini Yeni Bir Bilgisayara Taşıma](https://support.mozilla.org/tr/kb/thunderbird-verilerini-yeni-bir-bilgisayara-tasima/revision/383366) | SuMo Bot | SumoBot | Automatically approved because it was not reviewed within 7 days. |
+| 2026-11-26 | Thunderbird Desktop | [Thunderbird parolalarınızı bir ana parola ile koruyun](https://support.mozilla.org/tr/kb/thunderbird-parolalarini-bir-ana-parola-ile-koru/revision/383843) | SuMo Bot | SumoBot | Automatically approved because it was not reviewed within 7 days. |
+| 2026-11-28 | Thunderbird Desktop | [Google Takvim için Lightning Kullanımı](https://support.mozilla.org/tr/kb/google-takvim-icin-lightning-kullanimi/revision/385598) | SuMo Bot | SumoBot | Automatically approved because it was not reviewed within 7 days. |
+| 2026-11-28 | Thunderbird Desktop | [Mozilla teknik destek dolandırıcılıklarından kaçınma](https://support.mozilla.org/tr/kb/mozilla-teknik-destek-dolandiriciliklari/revision/385900) | SuMo Bot | SumoBot | Automatically approved because it was not reviewed within 7 days. |
+| 2026-11-28 | Thunderbird Desktop | [Yahoo, AOL ve ATT için OAuth2 Kimlik Doğrulaması](https://support.mozilla.org/tr/kb/thunderbird-and-yahoo/revision/385979) | SuMo Bot | SumoBot | Automatically approved because it was not reviewed within 7 days. |
+| 2026-11-30 | Thunderbird Desktop | [Masaüstü için Thunderbird’deki yenilikler](https://support.mozilla.org/tr/kb/new-thunderbird-desktop/revision/386893) | SuMo Bot | SumoBot | Automatically approved because it was not reviewed within 7 days. |
+| 2026-12-01 | Thunderbird Desktop | [Bir göndereni engelleme](https://support.mozilla.org/tr/kb/blocking-sender/revision/387461) | SuMo Bot | SumoBot | Automatically approved because it was not reviewed within 7 days. |
+| 2026-12-02 | Thunderbird Desktop | [Thunderbird ve Gereksiz / Spam İletiler](https://support.mozilla.org/tr/kb/thunderbird-gereksiz-spam-iletiler/revision/387886) | SuMo Bot | SumoBot | Automatically approved because it was not reviewed within 7 days. |
+| 2026-12-04 | Thunderbird Desktop | [find-what-version-thunderbird-you-are-using](https://support.mozilla.org/tr/kb/find-what-version-thunderbird-you-are-using/revision/390114) | SuMo Bot | SumoBot | Automatically approved because it was not reviewed within 7 days. |
+| 2026-12-05 | Thunderbird Desktop | [Microsoft EWS'den Graph'a Geçiş Ekim 2026](https://support.mozilla.org/tr/kb/microsoft-ews-graph-migration/revision/390177) | SuMo Bot | SumoBot | Automatically approved because it was not reviewed within 7 days. |
