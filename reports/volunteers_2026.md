@@ -31,6 +31,5 @@
 | [MouseXuOfficial](https://support.mozilla.org/en-US/user/Jkllll123/) | zh-CN | 1 |
 | [moz_contrib](https://support.mozilla.org/en-US/user/moz_contrib/) | fr | 1 |
 | [pg_78](https://support.mozilla.org/en-US/user/pg_78/) | en-US | 1 |
-| [Stephen King](https://support.mozilla.org/en-US/user/sking/) | en-US | 1 |
 | [Toad-Hall](https://support.mozilla.org/en-US/user/Toad-Hall/) | en-US | 1 |
 | [燕观天](https://support.mozilla.org/en-US/user/%E7%87%95%E8%A7%82%E5%A4%A9/) | zh-CN | 1 |
