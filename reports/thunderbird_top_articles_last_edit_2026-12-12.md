@@ -1,6 +1,6 @@
 # Top 30 en-US Thunderbird Desktop articles by last edit, oldest first
 
-Views are Matomo page hits from 2026-06-15 to 2026-12-10, and the rank is by views. The last edit is the creation time (Vancouver time) of the last approved revision in `kb_revisions.sqlite`. "(bot)" means that the SuMo Bot made the last edit. The last human edit is the last approved revision that the bot did not make. Days since the last human edit are counted to 2026-12-12. Issue #292.
+Views are Matomo page hits from 2026-06-15 to 2026-12-10, and the rank is by views. The last edit is the creation time (Vancouver time) of the last approved revision in `kb_revisions.sqlite`. "(bot)" means that the SuMo Bot made the last edit. The last human edit is the last approved revision that the bot did not make. Days since the last human edit are counted to 2026-12-12. Github issue: [knowledgebase-issues #292: Markdown table of the top 30 en-US Thunderbird articles with their last edit, oldest first](https://github.com/thunderbird/knowledgebase-issues/issues/292)
 
 | Last edit | Last human edit | Days since human edit | Article | Views | Rank | Human editor |
 | --- | --- | ---: | --- | ---: | ---: | --- |
